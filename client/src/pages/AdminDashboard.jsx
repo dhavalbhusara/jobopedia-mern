@@ -9,6 +9,7 @@ import {
   Clock, CalendarDays, ArrowDownUp
 } from 'lucide-react';
 import { ALL_INDIAN_STATES, ALL_QUALIFICATIONS } from '../constants/referenceData';
+import initialJobsData from '../data/initialJobs.json';
 
 const BACKEND_BASE_URL = 'https://jobopedia-backend.onrender.com';
 
@@ -76,7 +77,7 @@ const authFetch = async (endpoint, options = {}) => {
   }
 };
 
-export default function AdminDashboard({ setCurrentView, user, onLogout }) {
+export default function AdminDashboard({ setCurrentView, user, onLogout, openAuthModal }) {
   // Security Guard: Immediately kick out any non-admin attempting to view Admin Portal
   useEffect(() => {
     if (!user || user.role !== 'ADMIN') {
@@ -467,7 +468,10 @@ export default function AdminDashboard({ setCurrentView, user, onLogout }) {
   };
 
   // Govt Jobs & MCQs Manager State
-  const [govtJobs, setGovtJobs] = useState([]);
+  const [govtJobs, setGovtJobs] = useState(() => {
+    const src = Array.isArray(initialJobsData) && initialJobsData.length > 0 ? initialJobsData : [];
+    return src.filter(j => j.category === 'govt' || j.category === 'government' || j.sector === 'GOVERNMENT');
+  });
   const [mockTestsList, setMockTestsList] = useState([]);
   const [loadingGovtJobs, setLoadingGovtJobs] = useState(false);
   const [selectedJobForMcq, setSelectedJobForMcq] = useState(null);
@@ -486,11 +490,21 @@ export default function AdminDashboard({ setCurrentView, user, onLogout }) {
   }
 ]`);
 
-  // All Jobs & Removal State
-  const [allJobs, setAllJobs] = useState([]);
+  // All Jobs & Removal State (Instant snapshot from pre-bundled snapshot / cache so admin always sees jobs)
+  const [allJobs, setAllJobs] = useState(() => {
+    try {
+      const cached = localStorage.getItem('jobopedia_cached_jobs');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return Array.isArray(initialJobsData) && initialJobsData.length > 0 ? initialJobsData : [];
+  });
   const [jobSearchQuery, setJobSearchQuery] = useState('');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('all');
   const [loadingJobs, setLoadingJobs] = useState(false);
+  const [isSessionExpired, setIsSessionExpired] = useState(false);
 
   // Smart AI Duplicate Jobs Intelligence State
   const [duplicateGroups, setDuplicateGroups] = useState([]);
@@ -567,17 +581,60 @@ export default function AdminDashboard({ setCurrentView, user, onLogout }) {
     setLoadingJobs(true);
     setLoadingGovtJobs(true);
     try {
-      const [jobsResp, testsResp] = await Promise.all([
-        safeAdminFetch('/api/admin/jobs'),
-        safeAdminFetch('/api/mock-tests')
-      ]);
-      if (jobsResp.data && jobsResp.data.success && Array.isArray(jobsResp.data.jobs)) {
-        setAllJobs(jobsResp.data.jobs);
-        setGovtJobs(jobsResp.data.jobs.filter(j => j.category === 'govt'));
+      let jobsList = null;
+
+      // 1. First try secure Admin endpoint
+      try {
+        const jobsResp = await safeAdminFetch('/api/admin/jobs');
+        if (jobsResp.res?.status === 401 || (jobsResp.data && !jobsResp.data.success && String(jobsResp.data.error || '').toLowerCase().includes('token'))) {
+          setIsSessionExpired(true);
+        } else if (jobsResp.data && jobsResp.data.success && Array.isArray(jobsResp.data.jobs)) {
+          jobsList = jobsResp.data.jobs;
+          setIsSessionExpired(false);
+        }
+      } catch (adminErr) {
+        console.warn("safeAdminFetch /api/admin/jobs notice:", adminErr.message);
       }
-      if (testsResp.data && testsResp.data.success && Array.isArray(testsResp.data.tests)) {
-        setMockTestsList(testsResp.data.tests);
+
+      // 2. If admin endpoint didn't return jobs (e.g. 401 session expired), fall back to public /api/jobs!
+      if (!jobsList || jobsList.length === 0) {
+        try {
+          const pubRes = await fetch('/api/jobs');
+          if (pubRes.ok) {
+            const pubData = await pubRes.json();
+            if (pubData.success && Array.isArray(pubData.jobs) && pubData.jobs.length > 0) {
+              jobsList = pubData.jobs;
+            }
+          }
+        } catch (pubErr) {
+          console.warn("Public /api/jobs fallback notice:", pubErr.message);
+        }
       }
+
+      // 3. Fall back to pre-bundled snapshot if still empty
+      if (!jobsList || jobsList.length === 0) {
+        if (Array.isArray(initialJobsData) && initialJobsData.length > 0) {
+          jobsList = initialJobsData;
+        }
+      }
+
+      // 4. Update jobs state
+      if (jobsList && jobsList.length > 0) {
+        setAllJobs(jobsList);
+        setGovtJobs(jobsList.filter(j => j.category === 'govt' || j.category === 'government' || j.sector === 'GOVERNMENT'));
+        try {
+          localStorage.setItem('jobopedia_cached_jobs', JSON.stringify(jobsList));
+        } catch (e) {}
+      }
+
+      // Also fetch mock tests
+      try {
+        const testsResp = await safeAdminFetch('/api/mock-tests');
+        if (testsResp.data && testsResp.data.success && Array.isArray(testsResp.data.tests)) {
+          setMockTestsList(testsResp.data.tests);
+        }
+      } catch (e) {}
+
     } catch (err) {
       console.error("Error loading admin jobs:", err);
     } finally {
@@ -1409,6 +1466,29 @@ export default function AdminDashboard({ setCurrentView, user, onLogout }) {
               <span>👁️ Inspect &amp; Select (તપાસો &amp; સિલેક્ટ કરો)</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Session Expired Re-Login Warning Banner */}
+      {isSessionExpired && (
+        <div className="p-4 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-3xl text-slate-950 font-bold shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-2 border-amber-300 animate-in fade-in">
+          <div className="flex items-center space-x-3">
+            <AlertTriangle className="w-6 h-6 text-slate-950 shrink-0" />
+            <div className="text-xs sm:text-sm">
+              <strong className="block text-slate-950 font-black">⚠️ Admin Login Session Expired! (એડમિન લૉગિન સેશન પૂરું થયું છે)</strong>
+              <span className="text-slate-900 font-medium">જોબ્સ જોઈ શકાય છે, પરંતુ નવી જોબ ઉમેરવા કે ડિલીટ કરવા માટે ફરીથી લૉગિન કરવું જરૂરી છે.</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (openAuthModal) openAuthModal(true);
+              else if (onLogout) onLogout();
+            }}
+            className="px-5 py-2.5 bg-slate-950 hover:bg-slate-900 text-white rounded-xl text-xs font-black shadow-md transition cursor-pointer shrink-0 text-center"
+          >
+            🔑 Log In Again (ફરી લૉગિન કરો)
+          </button>
         </div>
       )}
 

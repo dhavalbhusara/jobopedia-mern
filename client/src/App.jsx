@@ -393,7 +393,7 @@ export default function App() {
             />
           );
         }
-        return <AdminDashboard setCurrentView={navigateToView} user={user} onLogout={handleLogout} />;
+        return <AdminDashboard setCurrentView={navigateToView} user={user} onLogout={handleLogout} openAuthModal={handleOpenAuth} />;
       case 'user-dashboard':
         return (
           <UserDashboard 

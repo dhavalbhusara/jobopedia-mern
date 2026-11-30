@@ -146,7 +146,7 @@ router.post('/register', async (req, res) => {
       mobileNumber: cleanMobile,
       role: 'CANDIDATE'
     };
-    const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '14d' });
+    const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '180d' });
 
     return res.status(201).json({
       success: true,
@@ -249,7 +249,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       mobileNumber: foundUser.mobileNumber || '',
       role: foundUser.role || 'CANDIDATE'
     };
-    const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '14d' });
+    const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '180d' });
 
     console.log(`✅ [Login Success] User: ${foundUser.email} (${foundUser.mobileNumber})`);
 
