@@ -46,36 +46,7 @@
   ],
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "job",
-          "value": "[a-zA-Z0-9_-]+"
-        }
-      ],
-      "destination": "https://jobopedia-backend.onrender.com/search-pages/legacy"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "jobId",
-          "value": "[a-zA-Z0-9_-]+"
-        }
-      ],
-      "destination": "https://jobopedia-backend.onrender.com/search-pages/legacy"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "view",
-          "value": "(govt|private|internships|about|contact|privacy-policy|preparation|mock-tests|govt-jobs|private-jobs)"
-        }
-      ],
+      "source": "/resolve-listing",
       "destination": "https://jobopedia-backend.onrender.com/search-pages/legacy"
     },
     {
@@ -138,6 +109,42 @@
       ],
       "destination": "https://jobopedia.in/:path*",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "job",
+          "value": "[a-zA-Z0-9_-]+"
+        }
+      ],
+      "destination": "/resolve-listing",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "jobId",
+          "value": "[a-zA-Z0-9_-]+"
+        }
+      ],
+      "destination": "/resolve-listing",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "view",
+          "value": "(govt|private|internships|about|contact|privacy-policy|preparation|mock-tests|govt-jobs|private-jobs)"
+        }
+      ],
+      "destination": "/resolve-listing",
+      "permanent": false
     }
   ]
 }
