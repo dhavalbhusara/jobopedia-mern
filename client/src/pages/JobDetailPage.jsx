@@ -49,19 +49,6 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
     }
   }, [initialJob]);
 
-  // Synchronize browser address bar with this exact job's link
-  useEffect(() => {
-    if (currentJob && typeof window !== 'undefined') {
-      const identifier = currentJob.slug || currentJob._id || currentJob.id;
-      if (identifier) {
-        const expectedSearch = `?job=${encodeURIComponent(identifier)}`;
-        if (window.location.search !== expectedSearch) {
-          window.history.replaceState({ jobId: identifier, view: 'job-detail' }, '', `/?job=${encodeURIComponent(identifier)}`);
-        }
-      }
-    }
-  }, [currentJob]);
-
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-28 text-center space-y-4">
@@ -95,10 +82,10 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
   const isGovt = currentJob.category === 'govt' || currentJob.sector === 'GOVERNMENT';
   const isInternship = currentJob.category === 'internship';
 
-  const jobIdentifier = currentJob.slug || currentJob._id || currentJob.id;
+  const jobIdentifier = currentJob._id || currentJob.id || currentJob.slug;
   const shareUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/?job=${encodeURIComponent(jobIdentifier)}`
-    : `https://jobopedia.in/?job=${encodeURIComponent(jobIdentifier)}`;
+    ? `${window.location.origin}/job/${encodeURIComponent(jobIdentifier)}`
+    : `https://jobopedia.in/job/${encodeURIComponent(jobIdentifier)}`;
 
   const copyShareLink = () => {
     if (navigator.clipboard) {
@@ -224,6 +211,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
           <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
             {currentJob.title}
           </h1>
+          {currentJob.verifiedPosting?.approved && <p>Posted {currentJob.verifiedPosting.datePosted} · {[currentJob.verifiedPosting.city,currentJob.verifiedPosting.region].filter(Boolean).join(', ')}</p>}
           <div className="flex items-center space-x-2 text-sm sm:text-base font-bold text-slate-300">
             {isGovt ? <Landmark className="w-4 h-4 text-amber-400 shrink-0" /> : <Building2 className="w-4 h-4 text-emerald-400 shrink-0" />}
             <span>{currentJob.department}</span>

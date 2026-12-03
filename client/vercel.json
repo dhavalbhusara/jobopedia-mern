@@ -46,12 +46,98 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "job",
+          "value": "[a-zA-Z0-9_-]+"
+        }
+      ],
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/legacy"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "jobId",
+          "value": "[a-zA-Z0-9_-]+"
+        }
+      ],
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/legacy"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "view",
+          "value": "(govt|private|internships|about|contact|privacy-policy|preparation|mock-tests|govt-jobs|private-jobs)"
+        }
+      ],
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/legacy"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/sitemap.xml"
+    },
+    {
+      "source": "/job/:id",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/job/:id"
+    },
+    {
+      "source": "/govt",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/govt"
+    },
+    {
+      "source": "/private",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/private"
+    },
+    {
+      "source": "/internships",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/internships"
+    },
+    {
+      "source": "/about",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/about"
+    },
+    {
+      "source": "/contact",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/contact"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/privacy-policy"
+    },
+    {
+      "source": "/preparation",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/preparation"
+    },
+    {
+      "source": "/mock-tests",
+      "destination": "https://jobopedia-backend.onrender.com/search-pages/section/mock-tests"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://jobopedia-backend.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "jobopedia-mern.vercel.app"
+        }
+      ],
+      "destination": "https://jobopedia.in/:path*",
+      "permanent": true
     }
   ]
 }

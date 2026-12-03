@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      // Static homepage fallback when a host serves index.html before query rewrites.
+      if (location.pathname === '/') {
+        const q = new URLSearchParams(location.search);
+        const id = q.get('job') || q.get('jobId');
+        const view = (q.get('view') || '').replace(/^(govt|private)-jobs$/, '$1');
+        const section = ['govt','private','internships','preparation','mock-tests','about','contact','privacy-policy'].includes(view);
+        const target = id && /^[a-z0-9_-]+$/i.test(id) ? '/job/' + id : section ? '/' + view : '';
+        if (target) {
+          for (const key of ['job','jobId','view']) q.delete(key);
+          location.replace(target + (q.size ? '?' + q : '') + location.hash);
+        }
+      }
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/images/jobopedia-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -148,22 +162,22 @@
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
               <h3 style="font-size: 16px; color: #1e3a8a; margin-top: 0;">🏛️ Union &amp; State Civil Services</h3>
               <p style="font-size: 13px; color: #475569;">UPSC Civil Services (IAS, IPS, IFS), Combined Medical Services, Engineering Services (IES), and State Public Service Commissions including GPSC, BPSC, UPPSC, MPSC, and KPSC.</p>
-              <a href="/?view=govt-jobs" style="font-size: 12px; font-weight: bold; color: #2563eb; text-decoration: none;">Explore Civil Services Openings &rarr;</a>
+              <a href="/govt" style="font-size: 12px; font-weight: bold; color: #2563eb; text-decoration: none;">Explore Civil Services Openings &rarr;</a>
             </div>
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
               <h3 style="font-size: 16px; color: #1e3a8a; margin-top: 0;">🚆 Staff Selection (SSC) &amp; Indian Railways</h3>
               <p style="font-size: 13px; color: #475569;">Central cadre openings under SSC CGL, CHSL, MTS, CPO, and Stenographer, alongside Railway Recruitment Board (RRB) NTPC, Assistant Loco Pilot (ALP), Junior Engineer, and Technician recruitments.</p>
-              <a href="/?view=govt-jobs" style="font-size: 12px; font-weight: bold; color: #2563eb; text-decoration: none;">View Central &amp; Railway Jobs &rarr;</a>
+              <a href="/govt" style="font-size: 12px; font-weight: bold; color: #2563eb; text-decoration: none;">View Central &amp; Railway Jobs &rarr;</a>
             </div>
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
               <h3 style="font-size: 16px; color: #1e3a8a; margin-top: 0;">🏦 Banking, Insurance &amp; Financial Cadre</h3>
               <p style="font-size: 13px; color: #475569;">Probationary Officers (PO), Clerks, and Specialist Officers under State Bank of India (SBI), IBPS, RBI Grade B, LIC, NABARD, and leading private financial institutions.</p>
-              <a href="/?view=govt-jobs" style="font-size: 12px; font-weight: bold; color: #2563eb; text-decoration: none;">Browse Banking Vacancies &rarr;</a>
+              <a href="/govt" style="font-size: 12px; font-weight: bold; color: #2563eb; text-decoration: none;">Browse Banking Vacancies &rarr;</a>
             </div>
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
               <h3 style="font-size: 16px; color: #1e3a8a; margin-top: 0;">💻 Corporate, IT &amp; Engineering Careers</h3>
               <p style="font-size: 13px; color: #475569;">Verified openings across leading multinational corporations including TCS, Infosys, Wipro, HCL, Sun Pharma, L&amp;T, and leading automotive &amp; EV engineering organizations.</p>
-              <a href="/?view=private-jobs" style="font-size: 12px; font-weight: bold; color: #16a34a; text-decoration: none;">View Corporate Opportunities &rarr;</a>
+              <a href="/private" style="font-size: 12px; font-weight: bold; color: #16a34a; text-decoration: none;">View Corporate Opportunities &rarr;</a>
             </div>
           </div>
         </section>
@@ -239,7 +253,7 @@
         </section>
 
         <footer style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; text-align: center;">
-          <p>&copy; 2026 Jobopedia India. All rights reserved. &bull; <a href="/?view=about" style="color: #2563eb;">About Us</a> &bull; <a href="/?view=contact" style="color: #2563eb;">Contact Desk</a> &bull; <a href="/?view=privacy-policy" style="color: #2563eb;">Privacy Policy</a> &bull; <a href="/?view=privacy-policy#cookie-policy-section" style="color: #2563eb;">Cookie &amp; Privacy Policy</a> &bull; <a href="/?view=preparation" style="color: #2563eb;">Exam Guides</a> &bull; <a href="/?view=govt-jobs" style="color: #2563eb;">Govt Jobs</a> &bull; <a href="/?view=private-jobs" style="color: #2563eb;">Private MNCs</a> &bull; <a href="/?view=internships" style="color: #2563eb;">Internships</a></p>
+          <p>&copy; 2026 Jobopedia India. All rights reserved. &bull; <a href="/about" style="color: #2563eb;">About Us</a> &bull; <a href="/contact" style="color: #2563eb;">Contact Desk</a> &bull; <a href="/privacy-policy" style="color: #2563eb;">Privacy Policy</a> &bull; <a href="/privacy-policy#cookie-policy-section" style="color: #2563eb;">Cookie &amp; Privacy Policy</a> &bull; <a href="/preparation" style="color: #2563eb;">Exam Guides</a> &bull; <a href="/govt" style="color: #2563eb;">Govt Jobs</a> &bull; <a href="/private" style="color: #2563eb;">Private MNCs</a> &bull; <a href="/internships" style="color: #2563eb;">Internships</a></p>
         </footer>
       </main>
     </div>
@@ -249,7 +263,7 @@
       <div style="max-width: 900px; margin: 40px auto; padding: 20px; font-family: sans-serif; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;">
         <h2 style="color: #0F2942;">Jobopedia India — Employment News &amp; Career Opportunities Directory</h2>
         <p>JavaScript is disabled in this browser. Jobopedia remains accessible for reading all authentic recruitment circulars, examination roadmaps, and career notifications across Government and Corporate sectors in India.</p>
-        <p><strong>Primary Portals:</strong> <a href="/?view=govt-jobs">Government Jobs</a> | <a href="/?view=private-jobs">Private Careers</a> | <a href="/?view=internships">Paid Internships</a> | <a href="/?view=mock-tests">Mock Tests</a> | <a href="/?view=preparation">Exam Syllabus</a> | <a href="/?view=about">About Us</a> | <a href="/?view=privacy-policy">Privacy Policy</a> | <a href="/?view=privacy-policy#cookie-policy-section">Cookie Policy</a></p>
+        <p><strong>Primary Portals:</strong> <a href="/govt">Government Jobs</a> | <a href="/private">Private Careers</a> | <a href="/internships">Paid Internships</a> | <a href="/mock-tests">Mock Tests</a> | <a href="/preparation">Exam Syllabus</a> | <a href="/about">About Us</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/privacy-policy#cookie-policy-section">Cookie Policy</a></p>
       </div>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

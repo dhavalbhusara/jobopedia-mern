@@ -188,7 +188,7 @@ export default function App() {
     // Listen for browser Back & Forward button navigation and sync view automatically
     const handlePopState = () => {
       const urlParams = new URLSearchParams(window.location.search);
-      const targetJobId = urlParams.get('job') || urlParams.get('jobId');
+      const targetJobId = urlParams.get('job') || urlParams.get('jobId') || window.location.pathname.startsWith('/job/');
       if (targetJobId) {
         checkJobInUrl();
       } else {
@@ -242,9 +242,9 @@ export default function App() {
       setSelectedJob(targetJob);
       setPendingJob(null);
       setCurrentView('job-detail');
-      const jobId = targetJob.slug || targetJob._id || targetJob.id;
+      const jobId = targetJob._id || targetJob.id || targetJob.slug;
       if (jobId && typeof window !== 'undefined') {
-        window.history.pushState({ jobId, view: 'job-detail' }, '', `/?job=${encodeURIComponent(jobId)}`);
+        window.location.assign(`/job/${encodeURIComponent(jobId)}`);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -309,10 +309,10 @@ export default function App() {
     setSelectedJob(job);
     setCurrentView('job-detail');
     if (updateUrl && typeof window !== 'undefined') {
-      const jobId = job.slug || job._id || job.id;
+      const jobId = job._id || job.id || job.slug;
       if (jobId) {
-        const newUrl = `/?job=${encodeURIComponent(jobId)}`;
-        window.history.pushState({ jobId, view: 'job-detail' }, '', newUrl);
+        const newUrl = `/job/${encodeURIComponent(jobId)}`;
+        window.location.assign(newUrl);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -324,6 +324,15 @@ export default function App() {
       const newUrl = view === 'home' 
         ? (sectionId ? `/#${sectionId}` : '/') 
         : `/?view=${encodeURIComponent(view)}${sectionId ? `#${sectionId}` : ''}`;
+      const sections = ['govt','private','internships','about','contact','privacy-policy','preparation','mock-tests'];
+      if (sections.includes(view)) {
+        window.location.assign('/' + view + (sectionId ? '#' + sectionId : ''));
+        return;
+      }
+      if (window.location.pathname.startsWith('/job/') || sections.includes(window.location.pathname.slice(1))) {
+        window.location.assign(newUrl);
+        return;
+      }
       window.history.pushState({ view }, '', newUrl);
       if (sectionId) {
         setTimeout(() => {

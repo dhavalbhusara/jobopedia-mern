@@ -1,8 +1,16 @@
+import { rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), {
+    name: 'serve-live-sitemap',
+    writeBundle(options) {
+      // A static file would shadow the production sitemap rewrite.
+      rmSync(resolve(options.dir, 'sitemap.xml'), { force: true });
+    }
+  }],
   build: {
     rollupOptions: {
       output: {

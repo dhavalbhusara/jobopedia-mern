@@ -127,10 +127,10 @@ export default function InternshipsPage({ setCurrentView, onSelectJob }) {
 
   const handleShareJob = (e, job) => {
     e.stopPropagation();
-    const jobId = job.slug || job._id || job.id;
+    const jobId = job._id || job.id || job.slug;
     const shareUrl = typeof window !== 'undefined'
-      ? `${window.location.origin}/?job=${encodeURIComponent(jobId)}`
-      : `https://jobopedia.in/?job=${encodeURIComponent(jobId)}`;
+      ? `${window.location.origin}/job/${encodeURIComponent(jobId)}`
+      : `https://jobopedia.in/job/${encodeURIComponent(jobId)}`;
 
     if (navigator.share) {
       navigator.share({
@@ -233,7 +233,7 @@ export default function InternshipsPage({ setCurrentView, onSelectJob }) {
                     {item.sector === 'GOVERNMENT' ? '🏛️ Govt Trainee' : '🏢 Corporate Trainee'}
                   </span>
                   <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1.5 leading-snug">
-                    {item.title}
+                    <a href={`/job/${encodeURIComponent(item._id || item.id || item.slug)}`}>{item.title}</a>
                   </h3>
                   <div className="text-xs font-bold text-slate-600 mt-0.5 flex items-center space-x-1">
                     <Building2 className="w-3.5 h-3.5 text-slate-400" />

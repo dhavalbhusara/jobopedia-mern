@@ -143,10 +143,10 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
 
   const handleShareJob = (e, job) => {
     e.stopPropagation();
-    const jobId = job.slug || job._id || job.id;
+    const jobId = job._id || job.id || job.slug;
     const shareUrl = typeof window !== 'undefined'
-      ? `${window.location.origin}/?job=${encodeURIComponent(jobId)}`
-      : `https://jobopedia.in/?job=${encodeURIComponent(jobId)}`;
+      ? `${window.location.origin}/job/${encodeURIComponent(jobId)}`
+      : `https://jobopedia.in/job/${encodeURIComponent(jobId)}`;
 
     if (navigator.share) {
       navigator.share({
@@ -261,7 +261,7 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
               </div>
 
               <h3 className="text-lg sm:text-xl font-black text-slate-900 leading-snug">
-                {job.title}
+                <a href={`/job/${encodeURIComponent(job._id || job.id || job.slug)}`}>{job.title}</a>
               </h3>
 
               <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
