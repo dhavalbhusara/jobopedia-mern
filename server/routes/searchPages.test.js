@@ -1,0 +1,39 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const express=require('express');
+const fs=require('node:fs');
+const {router,schema,sitemap}=require('./searchPages');
+const j={_id:'123456789012345678901234',slug:'engineer',category:'private',title:'Engineer & Analyst',department:'Example',
+  state:'Gujarat',description:'Example </script> & details',applyUrl:'https://example.org/apply',lastDate:'2099-01-01',
+  verifiedPosting:{approved:true,datePosted:'2026-01-01',region:'Gujarat'}};
+const old={...j,_id:'223456789012345678901234',lastDate:'2000-01-01'};
+test('publication evidence and expiry',()=>{
+  assert.equal(schema(j).jobLocation.address.addressCountry,'IN');
+  for(const change of [{verifiedPosting:null},{lastDate:'2026-02-31'},{applyUrl:'https://jobopedia.in'},old])
+    assert.equal(schema({...j,...change}),null);
+  const xml=sitemap([j,j,old]);
+  assert.equal(xml.split(j._id).length,2);
+  assert.ok(!xml.includes(old._id)&&!xml.includes('?view'));
+});
+test('preview public pages without starting production services',async t=>{
+  const shell=fs.readFileSync(process.env.SEO_TEMPLATE || require('path').join(__dirname,'../../client/index.html'),'utf8');
+  const model={find:()=>({sort(){return this},lean:()=>[j,old]}),
+    findOne:q=>({lean:()=>[j,old].find(x=>q._id===x._id||q.slug===x.slug)})};
+  const app=express().use(router(model,async()=>shell));
+  const server=app.listen(0,'127.0.0.1');t.after(()=>server.close());
+  await new Promise(resolve=>server.once('listening',resolve));
+  const get=p=>fetch('http://127.0.0.1:'+server.address().port+p,{redirect:'manual'});
+  const html=await (await get('/job/'+j._id)).text();
+  assert.equal(html.match(/rel="canonical"/g).length,1);
+  assert.ok(html.includes('href="https://jobopedia.in/job/'+j._id+'"'));
+  assert.ok(html.includes('Engineer &amp; Analyst')&&html.includes('type="module"'));
+  const json=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(json['@type'],'JobPosting');
+  assert.equal((await get('/job/'+old._id)).status,410);
+  assert.equal((await get('/job/missing')).status,404);
+  assert.equal((await get('/job/engineer')).status,308);
+  assert.equal((await get('/legacy?view=govt-jobs')).headers.get('location'),'https://jobopedia.in/govt');
+  const list=await (await get('/section/private')).text();
+  assert.ok(list.includes('/job/'+j._id)&&!list.includes(old._id)&&!list.includes('JobPosting'));
+  assert.match((await get('/sitemap.xml')).headers.get('content-type'),/xml/);
+});

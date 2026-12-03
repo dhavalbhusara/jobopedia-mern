@@ -87,6 +87,7 @@ app.get('/ads.txt', (req, res) => {
 });
 
 // API Routes
+app.use('/search-pages', require('./routes/searchPages').router());
 app.use('/api/jobs', jobsRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/mock-tests', mockTestsRouter);
