@@ -211,7 +211,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
           <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
             {currentJob.title}
           </h1>
-          {currentJob.verifiedPosting?.approved && <p>Posted {currentJob.verifiedPosting.datePosted} · {[currentJob.verifiedPosting.city,currentJob.verifiedPosting.region].filter(Boolean).join(', ')}</p>}
+          {currentJob.verifiedPosting?.approved && <p>{currentJob.verifiedPosting.role} · {currentJob.verifiedPosting.employer} · Posted {currentJob.verifiedPosting.datePosted} · {[currentJob.verifiedPosting.city,currentJob.verifiedPosting.region].filter(Boolean).join(', ')}</p>}
           <div className="flex items-center space-x-2 text-sm sm:text-base font-bold text-slate-300">
             {isGovt ? <Landmark className="w-4 h-4 text-amber-400 shrink-0" /> : <Building2 className="w-4 h-4 text-emerald-400 shrink-0" />}
             <span>{currentJob.department}</span>

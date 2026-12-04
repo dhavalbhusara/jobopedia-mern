@@ -330,7 +330,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
               const liveVac = departmentStats[dept.id]?.vacancies;
               const displayCount = liveCount !== undefined && liveCount > 0
                 ? `${liveCount} ${liveCount === 1 ? 'Job' : 'Jobs'}${liveVac ? ` (${liveVac.toLocaleString('en-IN')}+ Posts)` : ''}`
-                : dept.count;
+                : liveCount === 0 ? 'No current listings' : 'Browse listings';
 
               return (
                 <button
@@ -395,7 +395,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
             {ALL_PRIVATE_SECTORS.map(sec => {
               const isSelected = selectedSector === sec.id;
               const liveStat = sectorStats[sec.id];
-              const displayCount = liveStat?.label || (liveStat?.count ? `${liveStat.count} Jobs` : 'Hiring Active');
+              const displayCount = liveStat?.label || (liveStat?.count ? `${liveStat.count} Jobs` : 'Browse listings');
 
               return (
                 <button

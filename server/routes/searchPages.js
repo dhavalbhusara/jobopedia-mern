@@ -35,10 +35,10 @@ function schema(j) {
   if (!v?.approved || !validDay(v.datePosted) || v.datePosted > today() ||
       !validDay(j.lastDate) || expired(j) || !v.region || !j.department ||
       !j.description || !j.title || !applyLink(j)) return null;
-  return {'@context':'https://schema.org','@type':'JobPosting',title:j.title,
+  return {'@context':'https://schema.org','@type':'JobPosting',title:v.role || j.title,
     description:'<p>'+esc(j.description)+'</p>',datePosted:v.datePosted,
     validThrough:j.lastDate+'T23:59:59+05:30',url:origin+path(j),
-    hiringOrganization:{'@type':'Organization',name:j.department},
+    hiringOrganization:{'@type':'Organization',name:v.employer || j.department},
     jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',
       addressCountry:'IN',addressRegion:v.region,...(v.city?{addressLocality:v.city}:{})}}};
 }
@@ -112,7 +112,7 @@ function router(model=Job, shell=template) {
     const detail=[j.state,j.qualification,j.lastDate?'Apply by '+j.lastDate:''].filter(Boolean).join(' · ');
     const section=({govt:'govt',private:'private',internship:'internships'})[j.category]||'govt';
     const body='<p>'+esc(detail)+'</p><p>'+esc(j.description)+'</p>'+
-      (data?'<p>'+esc([data.datePosted,j.verifiedPosting.city,j.verifiedPosting.region].filter(Boolean).join(' · '))+'</p>':'')+
+      (data?'<p>'+esc([data.title,data.hiringOrganization.name,data.datePosted,j.verifiedPosting.city,j.verifiedPosting.region].filter(Boolean).join(' · '))+'</p>':'')+
       (apply?'<p><a href="'+esc(apply)+'">Application details</a></p>':'')+
       '<a href="/'+section+'">'+esc(pages[section][0])+'</a>';
     res.send(render(await shell(),path(j),j.title+' — '+j.department,

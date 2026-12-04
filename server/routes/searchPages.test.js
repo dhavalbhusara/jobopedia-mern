@@ -37,3 +37,12 @@ test('preview public pages without starting production services',async t=>{
   assert.ok(list.includes('/job/'+j._id)&&!list.includes(old._id)&&!list.includes('JobPosting'));
   assert.match((await get('/sitemap.xml')).headers.get('content-type'),/xml/);
 });
+
+test('reviewed employer and role override display labels, withdrawal removes markup',()=>{
+  const verifiedPosting={...j.verifiedPosting,role:'Engineer',employer:'Example Ltd',city:'Surat'};
+  const data=schema({...j,verifiedPosting});
+  assert.equal(data.title,'Engineer');
+  assert.equal(data.hiringOrganization.name,'Example Ltd');
+  assert.equal(data.jobLocation.address.addressLocality,'Surat');
+  assert.equal(schema({...j,verifiedPosting:{...verifiedPosting,approved:false}}),null);
+});

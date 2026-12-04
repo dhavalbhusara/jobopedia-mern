@@ -56,6 +56,39 @@ const safeAdminFetch = async (endpoint, options = {}) => {
   return { res, data };
 };
 
+function SearchDetails({job,refresh}) {
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const previous=job.verifiedPosting || {};
+  async function submit(e) {
+    e.preventDefault();
+    const approved=e.nativeEvent.submitter?.value==='approve';
+    const values=Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);
+    try {
+      const response=await authFetch('/api/jobs/'+encodeURIComponent(job._id || job.id)+'/search-details',{
+        method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...values,approved})
+      });
+      const result=await response.json();
+      if (!response.ok || !result.success) throw Error(result.error || 'Save failed');
+      setMessage(approved?'Saved. Check the public page after the cache refreshes.':'Markup withdrawn.');
+      await refresh();
+    } catch(err) { setMessage(err.message); } finally { setBusy(false); }
+  }
+  return <details className="my-2 text-sm" onClick={e=>e.stopPropagation()}>
+    <summary className="cursor-pointer font-semibold text-blue-700">Google Jobs details {previous.approved ? '(approved)' : '(needs review)'}</summary>
+    <form onSubmit={submit} className="grid gap-2 p-3 bg-slate-50">
+      <p>Use the original employer notice. Approve only one open, India-based, on-site role with a matching description, deadline and working application link. Leave remote, mixed or uncertain listings unapproved.</p>
+      {Object.entries({role:'Exact role title',employer:'Hiring employer',datePosted:'Original publication date',region:'State or union territory',city:'Work city'}).map(([key,label])=>
+        <label key={key}>{label}<input className="block border rounded p-2 w-full" type={key==='datePosted'?'date':'text'} name={key} required maxLength={180} defaultValue={previous[key] || ''}/></label>)}
+      <label><input type="checkbox" required/> I verified these details against the employer notice.</label>
+      <button disabled={busy} type="submit" value="approve" className="bg-blue-700 text-white rounded p-2">Approve Google Jobs details</button>
+      {previous.approved && <button disabled={busy} type="submit" formNoValidate value="withdraw">Withdraw markup</button>}
+      <output aria-live="polite">{message}</output>
+    </form>
+  </details>;
+}
+
 const authFetch = async (endpoint, options = {}) => {
   const token = typeof window !== 'undefined' ? (localStorage.getItem('jobopedia_token') || localStorage.getItem('token')) : null;
   const mergedHeaders = {
@@ -107,7 +140,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
   const [togglingInstaId, setTogglingInstaId] = useState(null);
 
   // Shareable Job Links & Bulk Copy State
-  const [shareLinksDomain, setShareLinksDomain] = useState('https://jobopedia-mern.vercel.app');
+  const [shareLinksDomain, setShareLinksDomain] = useState('https://jobopedia.in');
   const [shareLinksIdType, setShareLinksIdType] = useState('id'); // 'id' (MongoDB ID) | 'slug' (SEO Title Slug)
   const [shareLinksSearch, setShareLinksSearch] = useState('');
   const [shareLinksCategory, setShareLinksCategory] = useState('all'); // 'all' | 'govt' | 'private' | 'internship'
@@ -2152,8 +2185,8 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
 
         const getJobShareUrl = (job) => {
           const idVal = getJobIdentifier(job);
-          const base = (shareLinksDomain || 'https://jobopedia-mern.vercel.app').replace(/\/+$/, '');
-          return `${base}/?job=${encodeURIComponent(idVal)}`;
+          const base = (shareLinksDomain || 'https://jobopedia.in').replace(/\/+$/, '');
+          return `${base}/job/${encodeURIComponent(idVal)}`;
         };
 
         // Date Counts for Share Links
@@ -2832,6 +2865,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
                           <h3 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
                             {job.title}
                           </h3>
+                          <SearchDetails job={job} refresh={fetchAllAdminJobs} />
 
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 font-medium">
                             <span className="text-slate-700 font-bold">🏢 {job.department || job.organization}</span>

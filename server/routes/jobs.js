@@ -507,6 +507,31 @@ router.post('/', requireAdmin, async (req, res) => {
   }
 });
 
+// Publish or withdraw reviewed Google Jobs fields without re-posting the job.
+router.patch('/:id/search-details', requireAdmin, async (req,res) => {
+  res.set('Cache-Control','no-store');
+  try {
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(400).json({error:'Invalid listing ID'});
+    const job=await Job.findById(req.params.id);
+    if (!job) return res.status(404).json({error:'Listing no longer exists'});
+    if (req.body.approved === false) {
+      job.verifiedPosting=undefined;
+    } else {
+      const fields={approved:req.body.approved===true};
+      for (const key of ['role','employer','datePosted','region','city']) {
+        const value=req.body[key];
+        fields[key]=typeof value==='string'?value.trim():'';
+        if (!fields[key] || fields[key].length>180) return res.status(400).json({error:'Check '+key});
+      }
+      if (!require('./searchPages').schema({...job.toObject(),verifiedPosting:fields}))
+        return res.status(400).json({error:'Check the original date, deadline, description and external application link.'});
+      job.verifiedPosting=fields;
+    }
+    await job.save();
+    res.json({success:true});
+  } catch { res.status(500).json({error:'Could not save search details.'}); }
+});
+
 // PATCH /api/jobs/:id/instagram-status (Toggle or set Instagram checklist status for Admin)
 router.patch('/:id/instagram-status', requireAdmin, async (req, res) => {
   try {

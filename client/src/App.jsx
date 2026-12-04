@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
-import HomePage from './pages/HomePage';
+const HomePage = safeLazy(() => import('./pages/HomePage'));
 import AuthModal from './components/AuthModal';
 import JobDetailsModal from './components/JobDetailsModal';
 import PushNotificationPrompt from './components/PushNotificationPrompt';
