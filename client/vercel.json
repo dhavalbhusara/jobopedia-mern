@@ -90,11 +90,11 @@
       "destination": "https://jobopedia-backend.onrender.com/search-pages/section/mock-tests"
     },
     {
-      "source": "/api/:path((?!indexing-check$).*)",
+      "source": "/api/:path*",
       "destination": "https://jobopedia-backend.onrender.com/api/:path*"
     },
     {
-      "source": "/:path((?!api/indexing-check$).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
