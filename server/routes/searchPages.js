@@ -11,6 +11,13 @@ const pages = {
   about: ['About Jobopedia'], contact: ['Contact Jobopedia'],
   'privacy-policy': ['Privacy policy']
 };
+const publicContent = {
+  about: '<h2>How Jobopedia presents vacancies</h2><p>Jobopedia is an independent job information site covering government vacancies, private sector roles and internships in India. Listings summarize available information and link to the application source when available. The recruiting organization is responsible for applications and selection.</p><h2>Before you apply</h2><p>Match the role, location, eligibility and closing time against the employer notice. If the notice and listing differ, follow the employer notice. Use our <a href="/contact">contact page</a> to report an expired link, incorrect deadline or suspicious recruitment offer.</p>',
+  contact: '<h2>Report a correction or contact Jobopedia</h2><p>Email <a href="mailto:jobopedia.careers@gmail.com">jobopedia.careers@gmail.com</a>. Include the Jobopedia listing URL, the detail that needs correction and a link to the employer notice if available. For a broken application link, tell us where the link takes you.</p><p>For application status, exam dates or selection results, contact the recruiting organization. Avoid sending passwords, identity documents, or payment information when reporting an issue.</p>',
+  'privacy-policy': '<h2>Information used on Jobopedia</h2><p>Browsing job listings is available without creating an account. Account, resume and contact features use the information you enter to provide those services. The website uses browser storage and cookies for features such as sign-in and preferences. Third-party providers may use cookies for analytics or advertising, subject to the settings and controls that apply to your visit.</p><h2 id="cookie-policy-section">Advertising and cookie settings</h2><p>See <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from partner sites</a>. Manage Google ad personalization through <a href="https://myadcenter.google.com/">My Ad Center</a>. For privacy questions, email <a href="mailto:jobopedia.careers@gmail.com">jobopedia.careers@gmail.com</a>. The full privacy policy and site controls are available when the page finishes loading.</p>',
+  preparation: '<h2>Build a study plan from the notification</h2><ol><li>Download the recruiting body’s notice and mark the exam stages, sections, duration and any negative marking.</li><li>Take a short practice test across the listed sections. Record whether each mistake came from a knowledge gap, a calculation error or time pressure.</li><li>Study one weak topic at a time, then repeat a mixed timed set. Track accuracy and unanswered questions between attempts.</li></ol><p>Use Jobopedia’s <a href="/mock-tests">mock tests</a> for practice and confirm the current syllabus in the recruiting body’s official notice.</p>',
+  'mock-tests': '<h2>Use timed practice to diagnose mistakes</h2><p>Choose a mock test that matches your target examination. Confirm the official duration and penalty for wrong answers first. Try a timed attempt without notes, then review wrong and skipped answers separately. Repeat a practice set after revising the topics that caused most mistakes.</p><p>These practice resources help you prepare. Refer to the recruiting body for official exam rules, dates and scoring. See the <a href="/preparation">exam preparation guide</a> for a study plan.</p>'
+};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
 const path = j => '/job/' + encodeURIComponent(String(j._id));
@@ -111,19 +118,29 @@ function router(model=Job, shell=template) {
         'privacy-policy':'Read how Jobopedia handles personal information and cookies.'})[k];
     const list=category?(await model.find({category},'title department lastDate').sort({createdAt:-1}).lean()).filter(j=>!expired(j)):[];
     const links=list.map(j=>'<li><a href="'+path(j)+'">'+esc(j.title)+' — '+esc(j.department)+'</a></li>').join('');
-    res.send(render(await shell(),'/'+k,title,title+'. '+intro,'<p>'+intro+'</p><ul>'+links+'</ul>'));
+    res.send(render(await shell(),'/'+k,title,title+'. '+intro,'<p>'+intro+'</p>'+(category ? (links ? '<ul>'+links+'</ul>' : '<p>No open listings are available in this category.</p>') : publicContent[k])));
   }));
   r.get('/job/:id',handle(async(req,res)=>{
     const id=req.params.id;
     const filter=/^[a-f\d]{24}$/i.test(id)?{_id:id}:{slug:id};
-    const j=await model.findOne(filter,'title department state qualification description lastDate applyUrl category verifiedPosting').lean();
+    const j=await model.findOne(filter,'title department state qualification description lastDate applyUrl category verifiedPosting eligibility selectionProcess notificationUrl vacancies ageLimit').lean();
     if (!j) return gone(res,404);
     if (expired(j)) return gone(res,410);
     if (id!==String(j._id)) return res.redirect(308,origin+path(j));
     const data=schema(j), apply=applyLink(j);
     const detail=[j.state,j.qualification,j.lastDate?'Apply by '+j.lastDate:''].filter(Boolean).join(' · ');
     const section=({govt:'govt',private:'private',internship:'internships'})[j.category]||'govt';
-    const body='<p>'+esc(detail)+'</p><p>'+esc(j.description)+'</p>'+
+    const fields = [
+      ['Hiring organization', j.department], ['Location', j.state], ['Qualification', j.qualification],
+      ['Eligibility', j.eligibility], ['Age criteria', j.ageLimit], ['Selection process', j.selectionProcess],
+      ['Application deadline', j.lastDate]
+    ].filter(([,value]) => value);
+    const facts = '<dl>'+fields.map(([label,value]) =>
+      '<dt><strong>'+esc(label)+'</strong></dt><dd>'+esc(value)+'</dd>').join('')+'</dl>';
+    const notice = applyLink({applyUrl:j.notificationUrl});
+    const body='<h2>Role overview</h2><p>'+esc(j.description)+'</p><h2>Eligibility and selection</h2>'+facts+
+      '<h2>How to apply</h2><p>Check the application deadline, required documents and eligibility in the recruiting organization’s notice before submitting.</p>'+
+      (notice ? '<p><a href="'+esc(notice)+'">Recruitment notice</a></p>' : '')+
       (data?'<p>'+esc([data.title,data.hiringOrganization.name,data.datePosted,j.verifiedPosting.city,j.verifiedPosting.region].filter(Boolean).join(' · '))+'</p>':'')+
       (apply?'<p><a href="'+esc(apply)+'">Application details</a></p>':'')+
       '<a href="/'+section+'">'+esc(pages[section][0])+'</a>';

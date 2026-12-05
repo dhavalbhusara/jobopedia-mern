@@ -2,127 +2,32 @@ import React, { useState, useEffect } from 'react';
 import { Briefcase, MapPin, IndianRupee, GraduationCap, Building2, ExternalLink, Search, Filter, ArrowLeft, ArrowRight, Share2 } from 'lucide-react';
 import JobDetailsModal from '../components/JobDetailsModal';
 import { ALL_QUALIFICATIONS } from '../constants/referenceData';
-import initialJobsData from '../data/initialJobs.json';
 
 export default function InternshipsPage({ setCurrentView, onSelectJob }) {
-  const initialIntern = Array.isArray(initialJobsData) ? initialJobsData.filter(j => j.category === 'internship') : [];
-  const [internships, setInternships] = useState(initialIntern.length > 0 ? initialIntern : []);
-  const [loading, setLoading] = useState(initialIntern.length === 0);
+  const [internships, setInternships] = useState([]);
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false);
   const [filterMode, setFilterMode] = useState('ALL');
   const [search, setSearch] = useState('');
   const [selectedJobModal, setSelectedJobModal] = useState(null);
 
-  const sampleInternships = [
-    {
-      id: 'graduate-technical-trainee-software-ai-tcs',
-      slug: 'graduate-technical-trainee-software-ai-tcs',
-      title: 'Graduate Technical Trainee (Software & AI)',
-      company: 'Tata Consultancy Services (TCS)',
-      sector: 'PRIVATE',
-      location: 'Ahmedabad / Gandhinagar',
-      stipend: '₹22,000 - ₹28,000 / month',
-      duration: '6 Months',
-      qualification: 'B.Tech / BCA / MCA (2025/2026 Batch)',
-      description: 'Hands-on enterprise application development, cloud deployment, and mentor-guided AI solutions with pre-placement offer (PPO) evaluation.',
-      applyUrl: 'https://learning.tcsionhub.in',
-      tags: ['Software', 'PPO Included', 'TCS']
-    },
-    {
-      id: 'niti-aayog-national-policy-research-internship-2026',
-      slug: 'niti-aayog-national-policy-research-internship-2026',
-      title: 'NITI Aayog National Policy & Research Internship',
-      company: 'NITI Aayog (Govt of India)',
-      sector: 'GOVERNMENT',
-      location: 'New Delhi / Remote Hybrid',
-      stipend: '₹12,000 / month + Official Certificate',
-      duration: '3 to 6 Months',
-      qualification: 'Undergraduate / Postgraduate in any stream',
-      description: 'Assist Senior Advisors in public policy analysis, infrastructure evaluation, and sustainable development index monitoring.',
-      applyUrl: 'https://niti.gov.in/internship',
-      tags: ['Govt Policy', 'Certificate', 'Official']
-    },
-    {
-      id: 'quality-control-formulation-intern-sun-pharma-vadodara',
-      slug: 'quality-control-formulation-intern-sun-pharma-vadodara',
-      title: 'Quality Control & Formulation Intern',
-      company: 'Sun Pharma Advanced Research',
-      sector: 'PRIVATE',
-      location: 'Vadodara, Gujarat',
-      stipend: '₹18,000 / month',
-      duration: '6 Months',
-      qualification: 'B.Pharm / M.Pharm / B.Sc Chemistry',
-      description: 'Laboratory testing of pharmaceutical formulations, HPLC operations, and regulatory documentation according to US-FDA standards.',
-      applyUrl: 'https://sunpharma.com',
-      tags: ['Pharma', 'Lab Testing', 'Vadodara']
-    },
-    {
-      id: 'isro-space-applications-centre-sac-student-project-trainee',
-      slug: 'isro-space-applications-centre-sac-student-project-trainee',
-      title: 'ISRO Space Application Centre (SAC) Student Project Trainee',
-      company: 'ISRO (Space Applications Centre)',
-      sector: 'GOVERNMENT',
-      location: 'SAC Ahmedabad, Gujarat',
-      stipend: 'Government Sponsored Trainee Stipend',
-      duration: '6 Months',
-      qualification: 'B.E./B.Tech in Electronics / Computer / IT',
-      description: 'Satellite image processing, remote sensing telemetry, and embedded systems programming under Indian space scientists.',
-      applyUrl: 'https://sac.gov.in',
-      tags: ['ISRO SAC', 'Satellite', 'Prestigious']
-    },
-    {
-      id: 'digital-banking-operations-fintech-associate-intern-hdfc',
-      slug: 'digital-banking-operations-fintech-associate-intern-hdfc',
-      title: 'Digital Banking Operations & Fintech Associate',
-      company: 'HDFC Bank Technology Wing',
-      sector: 'PRIVATE',
-      location: 'Surat / Rajkot, Gujarat',
-      stipend: '₹15,000 / month',
-      duration: '3 Months',
-      qualification: 'B.Com / BBA / MBA / Any Graduate',
-      description: 'Training in modern core banking solutions, UPI transaction monitoring, and corporate client credit appraisals.',
-      applyUrl: 'https://hdfcbank.com/careers',
-      tags: ['Banking', 'Fintech', 'Surat']
-    },
-    {
-      id: 'govt-digital-governance-technical-intern-nic',
-      slug: 'govt-digital-governance-technical-intern-nic',
-      title: 'Govt Digital Governance Technical Intern',
-      company: 'National Informatics Centre (NIC)',
-      sector: 'GOVERNMENT',
-      location: 'All India',
-      stipend: '₹25,000 / month Stipend',
-      duration: '6 Months',
-      qualification: 'College Students / Freshers',
-      description: '6-month official government internship contributing to citizen service portals and cloud databases.',
-      applyUrl: 'https://nic.in',
-      tags: ['Internship', 'NIC', 'Govt']
-    }
-  ];
-
   useEffect(() => {
-    fetch('/api/jobs?category=internship')
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        if (data.success && Array.isArray(data.jobs) && data.jobs.length > 0) {
-          setInternships(data.jobs);
-        } else if (internships.length === 0) {
-          setInternships(sampleInternships);
-        }
-      })
-      .catch(() => {
-        fetch('https://jobopedia-backend.onrender.com/api/jobs?category=internship')
-          .then(r => r.json())
-          .then(d => {
-            if (d.success && Array.isArray(d.jobs) && d.jobs.length > 0) setInternships(d.jobs);
-          })
-          .catch(() => {
-            if (internships.length === 0) setInternships(sampleInternships);
-          });
-      })
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch('/api/jobs?category=internship', { signal: controller.signal });
+        if (!response.ok) throw new Error('Internship request failed');
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.jobs)) throw new Error('Invalid internship response');
+        setInternships(data.jobs);
+      } catch (error) {
+        if (error.name !== 'AbortError') setLoadError(true);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    load();
+    return () => controller.abort();
   }, []);
 
   const handleShareJob = (e, job) => {
@@ -152,6 +57,11 @@ export default function InternshipsPage({ setCurrentView, onSelectJob }) {
       item.department?.toLowerCase().includes(search.toLowerCase());
     return matchesMode && matchesSearch;
   });
+
+  if (loadError) return <section className="max-w-3xl mx-auto p-8">
+    <h1 className="text-2xl font-bold">Internships are temporarily unavailable</h1>
+    <p>Please refresh the page in a few minutes or browse <a className="underline" href="/private">private sector jobs</a>.</p>
+  </section>;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">

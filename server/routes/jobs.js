@@ -64,15 +64,12 @@ router.get('/', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     const { category, state, qualification, search, sector } = req.query;
     
-    let jobs = [];
+    let jobs;
     try {
       jobs = await Job.find().lean();
-    } catch (e) {
-      // fallback
-    }
-
-    if (!jobs || jobs.length === 0) {
-      jobs = FALLBACK_JOBS;
+    } catch {
+      return res.status(503).set('Cache-Control', 'no-store')
+        .json({success:false,error:'Live job listings are temporarily unavailable.'});
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
