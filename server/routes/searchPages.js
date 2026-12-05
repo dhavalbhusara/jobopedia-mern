@@ -21,12 +21,7 @@ const publicContent = {
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
 const path = j => '/job/' + encodeURIComponent(String(j._id));
-const today = () => new Date(Date.now()+19800000).toISOString().slice(0,10);
-function validDay(d) {
-  return /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) &&
-    new Date(d).toISOString().slice(0,10) === d;
-}
-const expired = j => validDay(j.lastDate) && j.lastDate < today();
+const { todayIST: today, validDay, isExpired: expired } = require('../utils/jobExpiry');
 function applyLink(j) {
   try {
     const u = new URL(j.applyUrl);
@@ -81,7 +76,7 @@ function router(model=Job, shell=template) {
   const gone=(res,status)=>res.status(status).set('X-Robots-Tag','noindex').send(
     '<p>This listing is unavailable.</p><a href="/govt">Government jobs</a> · <a href="/private">Private jobs</a>');
   const handle=fn=>async(req,res)=>{
-    res.set('Cache-Control','public, max-age=0, s-maxage=120');
+    res.set('Cache-Control','no-store');
     try { await fn(req,res); } catch {
       res.status(503).set({'Retry-After':'120','Cache-Control':'no-store'}).send('Please try again shortly.');
     }

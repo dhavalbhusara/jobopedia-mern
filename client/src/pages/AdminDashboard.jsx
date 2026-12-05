@@ -814,7 +814,6 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
   const [isCleaningExpired, setIsCleaningExpired] = useState(false);
 
   const handleAutoCleanExpiredJobs = async () => {
-    if (!window.confirm("⚠️ Auto-Clean Expired Jobs Confirmation:\n\nશું તમે ખરેખર એવી તમામ જોબ્સ કે જેમની છેલ્લી તારીખ વીતી ગઈ છે (lastDate < Today) તેને ડેટાબેઝમાંથી કાયમ માટે ડિલીટ કરવા માંગો છો?\n\n(નોંધ: સિસ્ટમ દર ૬ કલાકે આ કામ બેકગ્રાઉન્ડમાં આપમેળે પણ કરે છે).")) return;
 
     setIsCleaningExpired(true);
     try {
@@ -824,7 +823,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
       });
       const data = await res.json();
       if (data.success) {
-        setSuccessToast(data.message || `⚡ સફાઈ પૂર્ણ! ${data.deletedCount} એક્સપાયર જોબ્સ ડિલીટ થઈ ગઈ.`);
+        setSuccessToast(data.message || "Expired job status refreshed.");
         fetchAllAdminJobs();
         fetchDuplicates();
         setTimeout(() => setSuccessToast(''), 4500);
@@ -3950,14 +3949,14 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
                 </span>
                 <div>
                   <h3 className="text-base font-black text-slate-900 flex items-center space-x-2">
-                    <span>Auto-Clean Expired Jobs Feature</span>
+                    <span>Automatic expiry</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center space-x-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>
                       <span>ACTIVE AUTOMATION</span>
                     </span>
                   </h3>
                   <p className="text-xs text-slate-600 font-medium">
-                    છેલ્લી તારીખ પૂરી થતાં જ તમામ એક્સપાયર થયેલી જોબ્સ સર્વર અને ડેટાબેઝમાંથી આપમેળે કાયમ માટે ડિલીટ થઈ જાય છે (દર ૬ કલાકે ઑટો-રન).
+                    Expired jobs are hidden from public pages after the deadline. Records remain available here.
                   </p>
                 </div>
               </div>
@@ -3969,7 +3968,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
                 className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md transition flex items-center space-x-2 cursor-pointer self-start sm:self-auto shrink-0 disabled:opacity-50"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>{isCleaningExpired ? 'સફાઈ ચાલુ છે...' : '⚡ Run Expired Cleanup Now'}</span>
+                <span>{isCleaningExpired ? 'Checking…' : 'Check expired jobs'}</span>
               </button>
             </div>
 

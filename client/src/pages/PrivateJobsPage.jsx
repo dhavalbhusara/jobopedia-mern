@@ -1,3 +1,4 @@
+import { isExpired } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { Building2, MapPin, GraduationCap, Calendar, ArrowRight, ExternalLink, Search, Filter, ArrowLeft, Briefcase, Sparkles, Share2 } from 'lucide-react';
 import JobDetailsModal from '../components/JobDetailsModal';
@@ -160,7 +161,7 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
     }
   };
 
-  const filtered = jobs.filter(j => 
+  const filtered = jobs.filter(j => !isExpired(j)).filter(j =>
     !search || 
     j.title.toLowerCase().includes(search.toLowerCase()) || 
     j.department?.toLowerCase().includes(search.toLowerCase())

@@ -1,3 +1,4 @@
+import { isExpired } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, Landmark, Building2, GraduationCap, Calendar, 
@@ -59,7 +60,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
     );
   }
 
-  if (notFound || !currentJob) {
+  if (notFound || !currentJob || isExpired(currentJob)) {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-5">
         <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-3xl flex items-center justify-center mx-auto border border-amber-200 shadow-sm">

@@ -46,3 +46,12 @@ test('reviewed employer and role override display labels, withdrawal removes mar
   assert.equal(data.jobLocation.address.addressLocality,'Surat');
   assert.equal(schema({...j,verifiedPosting:{...verifiedPosting,approved:false}}),null);
 });
+
+test('date-only deadlines expire after midnight in India', () => {
+  const { todayIST, isExpired } = require('../utils/jobExpiry');
+  const job = { lastDate: '2026-12-05' };
+  assert.equal(isExpired(job, todayIST(Date.parse('2026-12-05T18:29:59Z'))), false);
+  assert.equal(isExpired(job, todayIST(Date.parse('2026-12-05T18:30:00Z'))), true);
+  assert.equal(isExpired({lastDate:'2026-02-30'}, '2026-12-05'), false);
+  assert.equal(isExpired({lastDate:''}, '2026-12-05'), false);
+});

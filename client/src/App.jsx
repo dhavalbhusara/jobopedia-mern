@@ -1,3 +1,4 @@
+import { todayIST } from './utils/jobExpiry';
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 const HomePage = safeLazy(() => import('./pages/HomePage'));
@@ -92,6 +93,17 @@ export function resolveViewFromLocation() {
 }
 
 export default function App() {
+  const [, setJobDate] = useState(todayIST);
+  useEffect(() => {
+    const update = () => setJobDate(todayIST());
+    const timer = window.setInterval(update, 30000);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+
   const [currentView, setCurrentView] = useState(() => resolveViewFromLocation());
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);

@@ -1,3 +1,4 @@
+import { isExpired } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { Landmark, Sparkles, DollarSign, FileText, ExternalLink, ArrowRight, X, Share2 } from 'lucide-react';
 import initialCalendarData from '../data/initialCalendar.json';
@@ -59,7 +60,10 @@ export default function WeeklyGovtJobCalendar({ onSelectJob }) {
   }
 
   const activeWeek = calendarData.weeks[selectedWeekIdx] || calendarData.weeks[0];
-  const days = activeWeek.days || [];
+  const days = (activeWeek.days || []).map(day => {
+    const jobs = (day.jobs || []).filter(job => !isExpired(job));
+    return {...day, jobs, jobsCount: jobs.length};
+  });
   const activeDay = days.find(d => d.dayNumber === selectedDayNum) || days[0];
 
   const triggerHelpDesk = (title) => {
@@ -355,7 +359,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob }) {
       </div>
 
       {/* Pop-up Modal with Full Job Description & Salary */}
-      {modalJob && (
+      {modalJob && !isExpired(modalJob) && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border-2 border-amber-400/60 rounded-3xl p-6 sm:p-8 max-w-2xl w-full text-white shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">

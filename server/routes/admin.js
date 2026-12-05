@@ -484,20 +484,17 @@ router.post('/jobs/duplicates/auto-clean', async (req, res) => {
   }
 });
 
-// POST /api/admin/jobs/auto-clean-expired - Automatically delete all expired jobs (lastDate < today)
-router.post('/jobs/auto-clean-expired', async (req, res) => {
+// Keep the legacy action available as a read-only status check.
+router.post('/jobs/auto-clean-expired', async (req,res) => {
   try {
-    const { autoDeleteExpiredJobs } = require('../utils/autoExpiredJobsCleaner');
-    const result = await autoDeleteExpiredJobs();
-    res.json({
-      success: true,
-      message: `⚡ સ્વચાલિત સફાઈ પૂર્ણ! ${result.deletedCount} એક્સપાયર જોબ્સ કાયમ માટે ડિલીટ કરવામાં આવી. ડેટાબેઝમાં ${result.remainingCount} સક્રિય જોબ્સ સુરક્ષિત છે.`,
-      deletedCount: result.deletedCount,
-      remainingCount: result.remainingCount,
-      purgedAt: result.purgedAt
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    const { todayIST, isExpired } = require('../utils/jobExpiry');
+    const today = todayIST();
+    const jobs = await Job.find({reviewHold:{$ne:true}},'lastDate').lean();
+    const archivedCount = jobs.filter(job => isExpired(job, today)).length;
+    res.json({success:true,archivedCount,remainingCount:jobs.length-archivedCount,
+      message: archivedCount + ' expired jobs are hidden from the public site and preserved in the database.'});
+  } catch {
+    res.status(500).json({success:false,error:'Unable to check expired jobs.'});
   }
 });
 

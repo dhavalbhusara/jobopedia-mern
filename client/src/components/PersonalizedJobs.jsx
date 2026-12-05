@@ -1,3 +1,4 @@
+import { isExpired } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
   Search, MapPin, GraduationCap, IndianRupee, Landmark, 
@@ -125,7 +126,7 @@ export default function PersonalizedJobs({
   };
 
   // Instant 0ms In-Memory Filtering across Category, Search, State, Qualification, & Sector
-  const filteredJobs = allJobs.filter(job => {
+  const filteredJobs = allJobs.filter(job => !isExpired(job)).filter(job => {
     const isGovt = job.category === 'govt' || job.category === 'government' || job.sector === 'GOVERNMENT';
     const isIntern = job.category === 'internship';
     const isPrivate = !isGovt && !isIntern;

@@ -1,3 +1,4 @@
+import { isExpired } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { Briefcase, MapPin, IndianRupee, GraduationCap, Building2, ExternalLink, Search, Filter, ArrowLeft, ArrowRight, Share2 } from 'lucide-react';
 import JobDetailsModal from '../components/JobDetailsModal';
@@ -49,7 +50,7 @@ export default function InternshipsPage({ setCurrentView, onSelectJob }) {
     }
   };
 
-  const filtered = internships.filter(item => {
+  const filtered = internships.filter(item => !isExpired(item)).filter(item => {
     const matchesMode = filterMode === 'ALL' || item.sector === filterMode;
     const matchesSearch = !search || 
       item.title.toLowerCase().includes(search.toLowerCase()) || 

@@ -6,7 +6,7 @@ const { slugify } = require('../models/Job');
 const Notification = require('../models/Notification');
 const { sendWebPushToAll } = require('../utils/webPushHelper');
 const { requireAdmin } = require('../middleware/auth');
-const { checkAndPurgeExpiredJobsThrottle, autoDeleteExpiredJobs } = require('../utils/autoExpiredJobsCleaner');
+const { isExpired, todayIST } = require('../utils/jobExpiry');
 const ORGANIZED_JOBS = require('../data/organizedJobs');
 
 // Fallback Seed Jobs in case DB is newly starting or offline
@@ -58,10 +58,8 @@ function detectPrivateSector(job) {
 // GET /api/jobs (Filter Logic: Private filtered by selected state; Govt jobs shown across all India)
 router.get('/', async (req, res) => {
   try {
-    // ⚡ Auto-Purge: Non-blocking background check to delete expired jobs once per hour
-    checkAndPurgeExpiredJobsThrottle();
 
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+    res.setHeader('Cache-Control', 'no-store');
     const { category, state, qualification, search, sector } = req.query;
     
     let jobs;
@@ -72,16 +70,10 @@ router.get('/', async (req, res) => {
         .json({success:false,error:'Live job listings are temporarily unavailable.'});
     }
 
-    const todayStr = new Date().toISOString().split('T')[0];
-    const includeExpired = req.query.includeExpired === 'true';
+    const todayStr = todayIST();
 
     let filtered = jobs.filter(job => {
-      // 0. Auto-exclude expired jobs for public visitors
-      if (!includeExpired && job.lastDate && job.lastDate.trim() !== '') {
-        if (job.lastDate < todayStr) {
-          return false;
-        }
-      }
+      if (isExpired(job, todayStr)) return false;
 
       // Category filter
       if (category && category !== 'all' && job.category !== category) {
@@ -148,7 +140,7 @@ router.get('/', async (req, res) => {
 // GET /api/jobs/sector-stats (Live counts for Private Sectors and Govt Departments)
 router.get('/sector-stats', async (req, res) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+    res.setHeader('Cache-Control', 'no-store');
     let jobs = [];
     try {
       jobs = await Job.find({reviewHold:{$ne:true}}).lean();
@@ -175,7 +167,8 @@ router.get('/sector-stats', async (req, res) => {
       Research: { count: 0, vacancies: 0 }
     };
 
-    jobs.forEach(job => {
+    const today = todayIST();
+    jobs.filter(job => !isExpired(job, today)).forEach(job => {
       const isGovt = job.category === 'govt' || job.sector === 'GOVERNMENT';
       const isPrivate = !isGovt;
       const v = Number(job.vacancies) || 1;
@@ -261,7 +254,7 @@ router.get('/sector-stats', async (req, res) => {
 // GET /api/jobs/weekly-calendar (Generates 1 to 7 dates with live jobs, description & salary)
 router.get('/weekly-calendar', async (req, res) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+    res.setHeader('Cache-Control', 'no-store');
     let dbJobs = [];
     try {
       dbJobs = await Job.find({ category: 'govt', reviewHold: { $ne: true } }).lean();
@@ -271,8 +264,8 @@ router.get('/weekly-calendar', async (req, res) => {
       dbJobs = FALLBACK_JOBS.filter(j => j.category === 'govt');
     }
 
-    const todayStr = new Date().toISOString().split('T')[0];
-    dbJobs = dbJobs.filter(j => !j.lastDate || j.lastDate >= todayStr);
+    const todayStr = todayIST();
+    dbJobs = dbJobs.filter(j => !isExpired(j, todayStr));
 
     const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const days = [];
@@ -388,7 +381,8 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ success: false, error: "Job not found" });
     }
 
-    res.json({ success: true, job });
+    if (isExpired(job)) return res.status(410).set("Cache-Control","no-store").json({success:false,error:"Job has expired"});
+    res.set("Cache-Control","no-store").json({ success: true, job });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

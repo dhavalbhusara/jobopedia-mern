@@ -1,3 +1,4 @@
+import { isExpired } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { Landmark, MapPin, GraduationCap, Calendar, ArrowRight, ExternalLink, Search, Filter, ArrowLeft, ShieldCheck, Eye, Share2 } from 'lucide-react';
 import JobDetailsModal from '../components/JobDetailsModal';
@@ -76,7 +77,7 @@ export default function GovtJobsPage({ setCurrentView, onSelectJob }) {
     }
   };
 
-  const filtered = jobs.filter(j => 
+  const filtered = jobs.filter(j => !isExpired(j)).filter(j =>
     !search || 
     j.title.toLowerCase().includes(search.toLowerCase()) || 
     j.department?.toLowerCase().includes(search.toLowerCase())
