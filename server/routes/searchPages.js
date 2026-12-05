@@ -86,6 +86,18 @@ function router(model=Job, shell=template) {
     if (Object.hasOwn(pages,key)) return res.redirect(308,origin+'/'+key);
     return gone(res,404);
   });
+  r.get('/indexing-feed', handle(async(req,res)=>{
+    res.set('Cache-Control','no-store');
+    const candidates = await model.find({'verifiedPosting.approved':true},
+      'title department description lastDate applyUrl verifiedPosting updatedAt').lean();
+    const active = candidates.filter(schema);
+    const history = await model.db.collection('jobIndexingHistory').find({}, {projection:{_id:1}}).toArray();
+    const activeIds = new Set(active.map(job=>String(job._id)));
+    res.json({
+      active: active.map(job=>({id:String(job._id),updatedAt:job.updatedAt})),
+      previous: history.map(job=>String(job._id)).filter(id=>!activeIds.has(id))
+    });
+  }));
   r.get('/sitemap.xml',handle(async(req,res)=>{
     res.type('application/xml').send(sitemap(await model.find({},'_id lastDate').lean()));
   }));

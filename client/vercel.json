@@ -90,11 +90,11 @@
       "destination": "https://jobopedia-backend.onrender.com/search-pages/section/mock-tests"
     },
     {
-      "source": "/api/:path*",
+      "source": "/api/:path((?!job-indexing$).*)",
       "destination": "https://jobopedia-backend.onrender.com/api/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/:path((?!api/job-indexing$).*)",
       "destination": "/index.html"
     }
   ],
@@ -146,5 +146,16 @@
       "destination": "/resolve-listing",
       "permanent": false
     }
-  ]
+  ],
+  "crons": [
+    {
+      "path": "/api/job-indexing",
+      "schedule": "15 2 * * *"
+    }
+  ],
+  "functions": {
+    "api/job-indexing.js": {
+      "maxDuration": 300
+    }
+  }
 }

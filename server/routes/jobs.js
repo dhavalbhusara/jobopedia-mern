@@ -525,6 +525,9 @@ router.patch('/:id/search-details', requireAdmin, async (req,res) => {
       }
       if (!require('./searchPages').schema({...job.toObject(),verifiedPosting:fields}))
         return res.status(400).json({error:'Check the original date, deadline, description and external application link.'});
+      await mongoose.connection.collection('jobIndexingHistory').updateOne(
+        { _id: job._id }, { $setOnInsert: { createdAt: new Date() } }, { upsert: true }
+      );
       job.verifiedPosting=fields;
     }
     await job.save();
