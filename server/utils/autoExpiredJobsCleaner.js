@@ -22,6 +22,7 @@ async function autoDeleteExpiredJobs() {
 
     // Query all jobs whose lastDate has passed and is not empty
     const expiredJobs = await Job.find({
+      reviewHold: { $ne: true },
       lastDate: { $lt: today, $ne: null, $ne: '' }
     }).select('_id title lastDate department').lean();
 

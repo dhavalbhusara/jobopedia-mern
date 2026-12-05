@@ -95,7 +95,7 @@ function router(model=Job, shell=template) {
   });
   r.get('/indexing-feed', handle(async(req,res)=>{
     res.set('Cache-Control','no-store');
-    const candidates = await model.find({'verifiedPosting.approved':true},
+    const candidates = await model.find({'verifiedPosting.approved':true,reviewHold:{$ne:true}},
       'title department description lastDate applyUrl verifiedPosting updatedAt').lean();
     const active = candidates.filter(schema);
     const history = await model.db.collection('jobIndexingHistory').find({}, {projection:{_id:1}}).toArray();
@@ -106,7 +106,7 @@ function router(model=Job, shell=template) {
     });
   }));
   r.get('/sitemap.xml',handle(async(req,res)=>{
-    res.type('application/xml').send(sitemap(await model.find({},'_id lastDate').lean()));
+    res.type('application/xml').send(sitemap(await model.find({reviewHold:{$ne:true}},'_id lastDate').lean()));
   }));
   r.get('/section/:key',handle(async(req,res)=>{
     const k=req.params.key;
@@ -116,15 +116,15 @@ function router(model=Job, shell=template) {
       ({about:'Learn about Jobopedia and its career resources.',contact:'Get in touch with the Jobopedia team.',
         preparation:'Explore exam subjects and preparation guides.', 'mock-tests':'Practise timed questions for recruitment exams.',
         'privacy-policy':'Read how Jobopedia handles personal information and cookies.'})[k];
-    const list=category?(await model.find({category},'title department lastDate').sort({createdAt:-1}).lean()).filter(j=>!expired(j)):[];
+    const list=category?(await model.find({category,reviewHold:{$ne:true}},'title department lastDate').sort({createdAt:-1}).lean()).filter(j=>!expired(j)):[];
     const links=list.map(j=>'<li><a href="'+path(j)+'">'+esc(j.title)+' — '+esc(j.department)+'</a></li>').join('');
     res.send(render(await shell(),'/'+k,title,title+'. '+intro,'<p>'+intro+'</p>'+(category ? (links ? '<ul>'+links+'</ul>' : '<p>No open listings are available in this category.</p>') : publicContent[k])));
   }));
   r.get('/job/:id',handle(async(req,res)=>{
     const id=req.params.id;
     const filter=/^[a-f\d]{24}$/i.test(id)?{_id:id}:{slug:id};
-    const j=await model.findOne(filter,'title department state qualification description lastDate applyUrl category verifiedPosting eligibility selectionProcess notificationUrl vacancies ageLimit').lean();
-    if (!j) return gone(res,404);
+    const j=await model.findOne(filter,'title department state qualification description lastDate applyUrl category verifiedPosting eligibility selectionProcess notificationUrl vacancies ageLimit reviewHold').lean();
+    if (!j || j.reviewHold) return gone(res,404);
     if (expired(j)) return gone(res,410);
     if (id!==String(j._id)) return res.redirect(308,origin+path(j));
     const data=schema(j), apply=applyLink(j);

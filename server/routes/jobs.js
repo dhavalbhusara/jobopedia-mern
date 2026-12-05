@@ -66,7 +66,7 @@ router.get('/', async (req, res) => {
     
     let jobs;
     try {
-      jobs = await Job.find().lean();
+      jobs = await Job.find({reviewHold:{$ne:true}}).lean();
     } catch {
       return res.status(503).set('Cache-Control', 'no-store')
         .json({success:false,error:'Live job listings are temporarily unavailable.'});
@@ -151,7 +151,7 @@ router.get('/sector-stats', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     let jobs = [];
     try {
-      jobs = await Job.find().lean();
+      jobs = await Job.find({reviewHold:{$ne:true}}).lean();
     } catch (e) {}
     if (!jobs || jobs.length === 0) {
       jobs = FALLBACK_JOBS;
@@ -264,7 +264,7 @@ router.get('/weekly-calendar', async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     let dbJobs = [];
     try {
-      dbJobs = await Job.find({ category: 'govt' }).lean();
+      dbJobs = await Job.find({ category: 'govt', reviewHold: { $ne: true } }).lean();
     } catch (e) {}
 
     if (!dbJobs || dbJobs.length === 0) {
@@ -372,6 +372,8 @@ router.get('/:id', async (req, res) => {
         ]
       }).lean();
     }
+
+    if (job?.reviewHold) return res.status(404).set("Cache-Control","no-store").json({success:false,error:"Job not found"});
 
     // 4. Try finding in FALLBACK_JOBS
     if (!job) {

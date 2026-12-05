@@ -5724,49 +5724,6 @@
     "__v": 0
   },
   {
-    "_id": "6af297aeff7720c8075df69a",
-    "title": "Assistant Central Intelligence Officer (ACIO Grade-II / Exec) 2026",
-    "slug": "assistant-central-intelligence-officer-acio-grade-ii-exec-2026",
-    "department": "Intelligence Bureau (Ministry of Home Affairs - MHA)",
-    "category": "govt",
-    "sector": "SECURITY & INTELLIGENCE",
-    "state": "All India / Central",
-    "states": [
-      "All India / Central",
-      "Delhi NCR"
-    ],
-    "qualification": "Graduate - Any Stream / Any Discipline",
-    "qualifications": [
-      "Graduate - Any Stream / Any Discipline",
-      "Basic Computer Literacy & Typing Proficiency"
-    ],
-    "salary": "₹44,900 - ₹1,42,400 / month (Level 7) + 20% Special Security Allowance",
-    "vacancies": 995,
-    "lastDate": "2026-12-15",
-    "dayNumber": 1,
-    "ageLimit": "18 - 27 Years",
-    "selectionProcess": "Tier-1 Computer Based Objective Test -> Tier-2 Descriptive Written Paper -> Tier-3 Personal Interview",
-    "description": "Ministry of Home Affairs recruits ACIO-II/Executive officers for intelligence gathering, border security surveillance, and counter-espionage.",
-    "eligibility": "Graduation or equivalent from a recognized University with basic computer proficiency.",
-    "applyUrl": "https://www.mha.gov.in",
-    "notificationUrl": "https://www.mha.gov.in/en/commoncontent/vacancies",
-    "hasMcqs": false,
-    "tags": [
-      "Intelligence Bureau",
-      "MHA",
-      "ACIO",
-      "Security",
-      "Central Govt"
-    ],
-    "isNewJob": true,
-    "postedToInstagram": false,
-    "postedToInstagramBy": null,
-    "postedToInstagramByEmail": null,
-    "createdAt": "2026-11-10T04:03:58.130Z",
-    "updatedAt": "2026-11-10T04:03:58.130Z",
-    "__v": 0
-  },
-  {
     "_id": "6af297adff7720c8075df68e",
     "title": "Engineering Executive Trainees (EET - Electrical, Mech, Civil) 2026",
     "slug": "engineering-executive-trainees-eet-electrical-mech-civil-2026",
@@ -5936,47 +5893,6 @@
       "Medical Devices",
       "Logistics",
       "GDP"
-    ],
-    "isNewJob": true,
-    "postedToInstagram": false,
-    "postedToInstagramBy": null,
-    "postedToInstagramByEmail": null,
-    "__v": 0,
-    "createdAt": "2026-11-02T15:37:19.118Z",
-    "updatedAt": "2026-11-02T15:37:19.118Z"
-  },
-  {
-    "_id": "6ae8ae2f4ed551cd532e98b4",
-    "title": "HR & Admin Executive",
-    "department": "Bens Lifesciences",
-    "category": "private",
-    "sector": "HR & OPERATIONS",
-    "state": "Tamil Nadu",
-    "states": [
-      "Tamil Nadu"
-    ],
-    "qualification": "Graduate - BBA / B.Com / B.Sc, Post Graduate - MBA (Human Resource Management)",
-    "qualifications": [
-      "Graduate - BBA / B.Com / B.Sc",
-      "Post Graduate - MBA (Human Resource Management)"
-    ],
-    "salary": "₹18,000 - ₹20,000 / month",
-    "vacancies": 2,
-    "lastDate": "2026-12-08",
-    "dayNumber": 1,
-    "ageLimit": "21 - 30 Years",
-    "selectionProcess": "HR Screening -> Operations Head Interview",
-    "description": "Bens Lifesciences is hiring HR Admin Executives in Coimbatore to manage candidate onboarding, biometric attendance, office supply vendors, and employee documentation.",
-    "eligibility": "Degree in HR or related discipline with good written English, knowledge of MS Office, and interpersonal skills.",
-    "applyUrl": "https://apna.co/job/coimbatore/hr-admin-576435215?utm_source=chatgpt.com",
-    "notificationUrl": "https://apna.co/job/coimbatore/hr-admin-576435215?utm_source=chatgpt.com",
-    "hasMcqs": false,
-    "tags": [
-      "HR Admin",
-      "Coimbatore",
-      "Recruitment",
-      "Tamil Nadu",
-      "HR Jobs"
     ],
     "isNewJob": true,
     "postedToInstagram": false,
@@ -6848,46 +6764,6 @@
     "updatedAt": "2026-11-02T15:37:19.116Z"
   },
   {
-    "_id": "6ae8ae2e4ed551cd532e98a2",
-    "title": "Primary School Teacher",
-    "department": "Staff Solution Services",
-    "category": "private",
-    "sector": "EDUCATION & EDTECH",
-    "state": "Madhya Pradesh",
-    "states": [
-      "Madhya Pradesh"
-    ],
-    "qualification": "Graduate - Any Stream / Any Discipline, Diploma in Elementary Education (D.Ed / D.El.Ed)",
-    "qualifications": [
-      "Graduate - Any Stream / Any Discipline",
-      "Diploma in Elementary Education (D.Ed / D.El.Ed)"
-    ],
-    "salary": "₹14,000 - ₹16,000 / month",
-    "vacancies": 5,
-    "lastDate": "2026-12-08",
-    "dayNumber": 3,
-    "ageLimit": "21 - 38 Years",
-    "selectionProcess": "Demo Class -> Interview with Management",
-    "description": "Staff Solution Services is deploying Primary Teachers in Sehore for foundational numeracy, Hindi, and environmental studies for school students.",
-    "eligibility": "Graduation with D.Ed or teaching experience in reputed schools in Madhya Pradesh.",
-    "applyUrl": "https://apna.co/job/sehore/school-teacher-133932890?utm_source=chatgpt.com",
-    "notificationUrl": "https://apna.co/job/sehore/school-teacher-133932890?utm_source=chatgpt.com",
-    "hasMcqs": false,
-    "tags": [
-      "School Teacher",
-      "Sehore",
-      "Madhya Pradesh",
-      "Primary School"
-    ],
-    "isNewJob": true,
-    "postedToInstagram": false,
-    "postedToInstagramBy": null,
-    "postedToInstagramByEmail": null,
-    "__v": 0,
-    "createdAt": "2026-11-02T15:37:19.116Z",
-    "updatedAt": "2026-11-02T15:37:19.116Z"
-  },
-  {
     "_id": "6ae8ae2e4ed551cd532e98a3",
     "title": "High School English & Social Studies Teacher",
     "department": "Oxford School",
@@ -7205,46 +7081,6 @@
       "Hospital Coordinator",
       "Moradabad",
       "Hospital Administration",
-      "Healthcare"
-    ],
-    "isNewJob": true,
-    "postedToInstagram": false,
-    "postedToInstagramBy": null,
-    "postedToInstagramByEmail": null,
-    "__v": 0,
-    "createdAt": "2026-11-02T15:37:19.115Z",
-    "updatedAt": "2026-11-02T15:37:19.115Z"
-  },
-  {
-    "_id": "6ae8ae2e4ed551cd532e9890",
-    "title": "Medical Executive - Clinical Support",
-    "department": "Ratanreeta",
-    "category": "private",
-    "sector": "PHARMA & HEALTHCARE",
-    "state": "West Bengal",
-    "states": [
-      "West Bengal"
-    ],
-    "qualification": "Graduate - B.Sc (Nursing / Biology / Life Sciences), Diploma - Pharmacy (D.Pharma) / MLT",
-    "qualifications": [
-      "Graduate - B.Sc (Nursing / Biology / Life Sciences)",
-      "Diploma - Pharmacy (D.Pharma) / MLT"
-    ],
-    "salary": "₹10,000 - ₹25,000 / month",
-    "vacancies": 5,
-    "lastDate": "2026-12-10",
-    "dayNumber": 5,
-    "ageLimit": "20 - 32 Years",
-    "selectionProcess": "Walk-in / Telephonic Screening -> In-Person Clinical Interview",
-    "description": "Ratanreeta is recruiting Medical Executives in Howrah to assist clinic operations, record patient diagnostic records, and coordinate medical equipment inventory.",
-    "eligibility": "Diploma or Bachelor's in Pharmacy or Paramedical Sciences with basic patient handling and medical inventory skills.",
-    "applyUrl": "https://apna.co/job/howrah/medical-executive-599916359?utm_source=chatgpt.com",
-    "notificationUrl": "https://apna.co/job/howrah/medical-executive-599916359?utm_source=chatgpt.com",
-    "hasMcqs": false,
-    "tags": [
-      "Medical Executive",
-      "Howrah",
-      "Clinical Support",
       "Healthcare"
     ],
     "isNewJob": true,
@@ -7578,47 +7414,6 @@
       "Bengaluru",
       "CNC",
       "Metallurgy"
-    ],
-    "isNewJob": true,
-    "postedToInstagram": false,
-    "postedToInstagramBy": null,
-    "postedToInstagramByEmail": null,
-    "__v": 0,
-    "createdAt": "2026-11-02T15:37:19.115Z",
-    "updatedAt": "2026-11-02T15:37:19.115Z"
-  },
-  {
-    "_id": "6ae8ae2e4ed551cd532e989a",
-    "title": "Production & Quality Supervisor",
-    "department": "Jigsow Workforce",
-    "category": "private",
-    "sector": "MANUFACTURING & ENGINEERING",
-    "state": "Tamil Nadu",
-    "states": [
-      "Tamil Nadu"
-    ],
-    "qualification": "Diploma - Mechanical / Electrical / Automobile, Graduate - B.E. / B.Tech (Mechanical / Production)",
-    "qualifications": [
-      "Diploma - Mechanical / Electrical / Automobile",
-      "Graduate - B.E. / B.Tech (Mechanical / Production)"
-    ],
-    "salary": "₹16,000 - ₹50,000 / month (Based on Experience)",
-    "vacancies": 15,
-    "lastDate": "2026-12-05",
-    "dayNumber": 5,
-    "ageLimit": "20 - 35 Years",
-    "selectionProcess": "Practical Machine/Tool Test -> In-Person Technical Interview",
-    "description": "Jigsow Workforce is recruiting Production and Quality Supervisors in Coimbatore for precision engineering and textile machinery manufacturing units.",
-    "eligibility": "Diploma/Degree in Engineering with knowledge of line inspection, vernier calipers/micrometer readings, and production shifts.",
-    "applyUrl": "https://apna.co/job/coimbatore/manufacturing-industry-557215447?utm_source=chatgpt.com",
-    "notificationUrl": "https://apna.co/job/coimbatore/manufacturing-industry-557215447?utm_source=chatgpt.com",
-    "hasMcqs": false,
-    "tags": [
-      "Manufacturing",
-      "Coimbatore",
-      "Production Supervisor",
-      "Quality",
-      "Tamil Nadu"
     ],
     "isNewJob": true,
     "postedToInstagram": false,
