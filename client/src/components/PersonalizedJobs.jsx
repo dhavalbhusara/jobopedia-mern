@@ -322,7 +322,7 @@ export default function PersonalizedJobs({
           <p className="text-xs text-slate-500">Try changing your state preference or clearing qualification filters.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredJobs.map((job) => {
             const isGovt = job.category === 'govt' || job.sector === 'GOVERNMENT';
             const isIntern = job.category === 'internship';
@@ -330,7 +330,7 @@ export default function PersonalizedJobs({
             return (
               <div
                 key={job._id || job.id}
-                className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative group hover:border-blue-400"
+                className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition-all min-w-0 flex flex-col justify-between space-y-4 relative group hover:border-blue-400"
               >
                 <div className="space-y-3">
                   {/* Badges */}
@@ -394,7 +394,7 @@ export default function PersonalizedJobs({
                 </div>
 
                 {/* Actions: REDIRECTS TO FULL JOB DETAILS PAGE (NO WHATSAPP!) */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                   <span className="text-[10px] font-bold text-slate-400">
                     Till: {job.lastDate || 'Closing Soon'}
                   </span>

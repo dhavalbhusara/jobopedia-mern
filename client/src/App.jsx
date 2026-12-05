@@ -4,7 +4,6 @@ import Navbar from './components/Navbar';
 const HomePage = safeLazy(() => import('./pages/HomePage'));
 import AuthModal from './components/AuthModal';
 import JobDetailsModal from './components/JobDetailsModal';
-import PushNotificationPrompt from './components/PushNotificationPrompt';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
 
@@ -105,6 +104,7 @@ export default function App() {
   }, []);
 
   const [currentView, setCurrentView] = useState(() => resolveViewFromLocation());
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -441,9 +441,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B1329] text-slate-900 dark:text-slate-100 font-sans antialiased overflow-x-hidden w-full max-w-full transition-colors duration-200">
-      <PushNotificationPrompt user={user} />
-
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B1329] text-slate-900 dark:text-slate-100 font-sans antialiased overflow-x-clip w-full max-w-full transition-colors duration-200">
       <Navbar 
         currentView={currentView} 
         setCurrentView={navigateToView} 
@@ -452,19 +450,22 @@ export default function App() {
         openAuthModal={handleOpenAuth}
         user={user}
         onLogout={handleLogout}
+        onOpenAssistant={() => setIsAssistantOpen(true)}
         onSelectJob={handleOpenJobDetail}
       />
 
-      <main className="flex-1 pb-16 md:pb-0">
+      <main className="flex-1 min-w-0">
         <Suspense fallback={<ViewLoader />}>
           {renderCurrentView()}
         </Suspense>
       </main>
 
-      <Footer setCurrentView={navigateToView} />
+      <div className="pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0">
+        <Footer setCurrentView={navigateToView} />
+      </div>
 
       <Suspense fallback={null}>
-        <AiAssistant />
+        <AiAssistant isOpen={isAssistantOpen} setIsOpen={setIsAssistantOpen} />
         {isResumeModalOpen && (
           <ResumeBuilder 
             isOpen={isResumeModalOpen} 

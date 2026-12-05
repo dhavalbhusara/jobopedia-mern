@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Bot, X, Send } from 'lucide-react';
 
-export default function AiAssistant() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function AiAssistant({ isOpen, setIsOpen }) {
   const [messages, setMessages] = useState([
     { from: 'bot', text: 'Namaste! I am your Jobopedia AI Career Assistant. How can I guide your job preparation today?' }
   ]);
@@ -34,7 +33,7 @@ export default function AiAssistant() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl flex items-center justify-center text-xl hover:scale-105 transition cursor-pointer"
+        className="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl items-center justify-center text-xl hover:scale-105 transition cursor-pointer"
         title="Ask Jobopedia AI Assistant"
       >
         <Bot className="w-6 h-6" />
@@ -42,7 +41,7 @@ export default function AiAssistant() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-40 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[420px]">
+        <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] right-3 md:bottom-24 md:right-6 z-40 w-[calc(100%-1.5rem)] max-w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[420px] max-h-[calc(100dvh-9rem)]">
           <div className="bg-[#0F2942] text-white p-4 flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Bot className="w-5 h-5 text-blue-400" />

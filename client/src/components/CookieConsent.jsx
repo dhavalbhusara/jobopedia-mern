@@ -76,8 +76,8 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-3 sm:p-5 pointer-events-none animate-in fade-in slide-in-from-bottom-5 duration-300">
-      <div className="max-w-4xl mx-auto bg-white/98 dark:bg-slate-900/98 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-2xl rounded-3xl p-5 sm:p-6 pointer-events-auto text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] md:bottom-0 left-0 right-0 z-50 p-3 sm:p-5 pointer-events-none animate-in fade-in slide-in-from-bottom-5 duration-300">
+      <div className="max-w-4xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl p-3 sm:p-6 max-h-[65dvh] overflow-y-auto pointer-events-auto text-slate-800 dark:text-slate-100 transition-colors">
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           
@@ -95,7 +95,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
                 Jobopedia uses cookies and related technologies to maintain authentic sessions, remember your regional language &amp; theme preferences, deliver verified employment notices, and serve relevant career opportunities.
               </p>
-              <div className="pt-1 flex items-center space-x-3 text-xs">
+              <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                 <button
                   type="button"
                   onClick={() => {

@@ -102,10 +102,10 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
   };
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="min-w-0 space-y-5 sm:space-y-7 pb-8">
       
       {/* Hero Section WITH BACKGROUND IMAGE OF INDIAN YOUTH ASPIRANTS IN BLUE AREA */}
-      <section className="relative min-h-[580px] sm:min-h-[640px] flex items-center pt-8 sm:pt-12 pb-14 sm:pb-20 border-b border-slate-800 overflow-hidden bg-slate-950 text-white">
+      <section className="relative flex items-center pt-7 sm:pt-12 pb-8 sm:pb-14 border-b border-slate-800 overflow-hidden bg-slate-950 text-white">
         
         {/* Background Indian Youth Aspirants Image */}
         <div 
@@ -121,23 +121,23 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none z-0"></div>
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none z-0"></div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-6">
-          <div className="max-w-3xl lg:max-w-4xl space-y-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full min-w-0">
+          <div className="min-w-0 max-w-3xl lg:max-w-4xl space-y-4 sm:space-y-5">
             
             <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 shadow-lg">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
               <span className="text-[11px] font-black uppercase tracking-wider text-amber-300">
-                Government &amp; Corporate Careers Portal 2026
+                Jobs across India
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
+            <h1 className="text-[clamp(1.75rem,4.5vw,3.5rem)] text-balance font-black text-white tracking-tight leading-[1.15]">
               Find <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400 bg-clip-text text-transparent">Government &amp; Private Jobs</span><br className="hidden sm:inline" />
               {' '}Tailored for Your Qualification
             </h1>
 
             <p className="text-xs sm:text-sm md:text-base text-slate-200 leading-relaxed max-w-2xl font-medium">
-              Unified India Career Bridge — Apply to authentic vacancies from UPSC, SSC, Railways, Banking, ISRO &amp; State PSCs along with top MNCs like TCS, Infosys, Sun Pharma, L&amp;T, and HDFC Bank.
+              Browse government jobs, private vacancies and internships. Check eligibility and closing dates before you apply.
             </p>
 
             {/* Big Search Bar */}
@@ -153,8 +153,9 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
                   type="text" 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search jobs, UPSC, GPSC, 12th Pass, IT..." 
-                  className="w-full py-3 sm:py-4 px-2 text-xs sm:text-base font-semibold text-slate-800 placeholder-slate-400 bg-transparent outline-none min-w-0"
+                  aria-label="Search jobs"
+                  placeholder="Job title or skill"
+                  className="flex-1 py-3 sm:py-4 px-2 text-base font-semibold text-slate-800 placeholder-slate-400 bg-transparent outline-none min-w-0"
                 />
                 <div className="pr-1.5 sm:pr-2.5 py-1.5 shrink-0">
                   <button 
@@ -180,55 +181,40 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="grid grid-cols-2 gap-2 pt-2 sm:flex sm:flex-wrap sm:gap-3">
               <button 
                 onClick={openResumeModal}
-                className="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-xl text-xs font-black shadow-lg cursor-pointer"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 px-2 sm:px-4 min-h-11 py-2 text-center [&>svg]:shrink-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-xl text-xs font-black shadow-lg cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-amber-100" />
-                <span>Free ATS Resume Builder</span>
+                <span>Resume Builder</span>
               </button>
 
               <a 
                 href="#weekly-calendar" 
-                className="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer border border-blue-400/30"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 px-2 sm:px-4 min-h-11 py-2 text-center [&>svg]:shrink-0 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer border border-blue-400/30"
               >
                 <Landmark className="w-4 h-4" />
-                <span>🏛️ Government Jobs Calendar</span>
+                <span>Govt Job Calendar</span>
               </a>
 
               <a 
                 href="#jobs-section" 
-                className="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer border border-emerald-400/30"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 px-2 sm:px-4 min-h-11 py-2 text-center [&>svg]:shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer border border-emerald-400/30"
               >
                 <Building2 className="w-4 h-4" />
-                <span>🏢 Private &amp; MNC Careers</span>
+                <span>Private Jobs</span>
               </a>
 
               <button 
                 onClick={() => setCurrentView('internships')}
-                className="inline-flex items-center space-x-2 px-4 sm:px-5 py-2.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer border border-red-400/40"
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 px-2 sm:px-4 min-h-11 py-2 text-center [&>svg]:shrink-0 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer border border-red-400/40"
               >
                 <GraduationCap className="w-4 h-4 text-red-100" />
-                <span>🎓 Paid Internships</span>
+                <span>Internships</span>
               </button>
             </div>
 
-            {/* Badges Strip */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-3 max-w-lg">
-              <div className="bg-slate-900/80 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-white/15 text-left">
-                <div className="text-sm sm:text-xl font-black text-amber-400 leading-none">100%</div>
-                <div className="text-[9px] sm:text-[10px] text-slate-300 font-bold mt-1">Official Links</div>
-              </div>
-              <div className="bg-slate-900/80 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-white/15 text-left">
-                <div className="text-sm sm:text-xl font-black text-emerald-400 leading-none">Govt + MNC</div>
-                <div className="text-[9px] sm:text-[10px] text-slate-300 font-bold mt-1">Dual Portals</div>
-              </div>
-              <div className="bg-slate-900/80 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-white/15 text-left">
-                <div className="text-sm sm:text-xl font-black text-blue-400 leading-none">ATS Ready</div>
-                <div className="text-[9px] sm:text-[10px] text-slate-300 font-bold mt-1">Free Resume</div>
-              </div>
-            </div>
 
           </div>
         </div>
@@ -243,7 +229,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
                 <User className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 justify-center sm:justify-start">
+                <h2 className="font-extrabold text-sm sm:text-base text-white flex flex-wrap items-center gap-2 justify-center sm:justify-start">
                   <span>Welcome back, {user.fullName || 'Candidate'}!</span>
                   <span className="text-[10px] px-2 py-0.5 bg-emerald-500/30 text-emerald-300 rounded font-black border border-emerald-400/30">
                     Candidate Panel Active
@@ -268,7 +254,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
       {/* Quick Links Horizontal Strip */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 pl-2 shrink-0">Quick Links:</span>
             
             <a href="#jobs-section" className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shrink-0 hover:border-blue-500 hover:text-blue-600">
@@ -300,7 +286,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
 
       {/* BROWSE BY OFFICIAL RECRUITMENT DEPARTMENTS (10 SVG ICONS FROM JOBUDAAN) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+        <div className="bg-white rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <span className="text-xs font-black uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
@@ -323,7 +309,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {DEPARTMENTS.map(dept => {
               const isSelected = selectedDept === dept.id;
               const liveCount = departmentStats[dept.id]?.count;
@@ -367,7 +353,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
 
       {/* BROWSE PRIVATE JOBS BY HIGH-DEMAND SECTORS & INDUSTRIES */}
       <section id="private-sectors" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+        <div className="bg-white rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black uppercase tracking-wider">
@@ -391,7 +377,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {ALL_PRIVATE_SECTORS.map(sec => {
               const isSelected = selectedSector === sec.id;
               const liveStat = sectorStats[sec.id];

@@ -92,7 +92,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob }) {
 
   return (
     <section id="weekly-calendar" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div className="bg-gradient-to-br from-[#0B1E33] via-[#0F2942] to-[#0A1726] rounded-3xl p-5 sm:p-8 text-white shadow-2xl border border-blue-800/60 relative overflow-hidden space-y-6">
+      <div className="bg-gradient-to-br from-[#0B1E33] via-[#0F2942] to-[#0A1726] rounded-3xl p-3 sm:p-6 lg:p-8 text-white shadow-2xl border border-blue-800/60 relative overflow-hidden space-y-6">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10 border-b border-white/10 pb-5">
@@ -158,7 +158,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob }) {
         </div>
 
         {/* 7 Day Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 relative z-10">
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3 relative z-10">
           {days.map((day) => {
             const isSelected = day.dayNumber === selectedDayNum;
             const hasJobs = day.jobsCount > 0;
