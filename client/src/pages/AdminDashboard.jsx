@@ -424,6 +424,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
     notificationUrl: '',
     noticePublicationDate: '',
     workCity: '',
+    confirmOriginalNotice: false,
     description: ''
   });
 
@@ -1377,6 +1378,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
         notificationUrl: '',
         noticePublicationDate: '',
         workCity: '',
+        confirmOriginalNotice: false,
         description: ''
       });
       setSelectedStates(['All India / Central']);
@@ -1663,6 +1665,11 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
               <label className="text-xs font-semibold">Work city
                 <input className="mt-1 block w-full rounded border p-2" maxLength={180} value={singleJob.workCity || ''}
                   onChange={e => setSingleJob({...singleJob, workCity:e.target.value})}/>
+              </label>
+              <label className="flex items-start gap-2 text-xs sm:col-span-2">
+                <input type="checkbox" checked={!!singleJob.confirmOriginalNotice}
+                  onChange={e => setSingleJob({...singleJob, confirmOriginalNotice:e.target.checked})}/>
+                <span>I checked the original notice and working application link. This is one on-site role in India. Approve Google Jobs details automatically on upload when the required fields are complete.</span>
               </label>
             </fieldset>
 

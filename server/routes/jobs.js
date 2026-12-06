@@ -467,7 +467,17 @@ router.post('/', requireAdmin, async (req, res) => {
       jobData.sector = 'GOVERNMENT';
     }
 
+    const confirmedNotice = jobData.confirmOriginalNotice === true;
+    delete jobData.confirmOriginalNotice;
     const job = new Job(jobData);
+    const posting = require('./searchPages').autoApprovePosting(job.toObject(), confirmedNotice);
+    if (posting) {
+      await job.validate();
+      await mongoose.connection.collection('jobIndexingHistory').updateOne(
+        { _id: job._id }, { $setOnInsert: { createdAt: new Date() } }, { upsert: true }
+      );
+      job.verifiedPosting = posting;
+    }
     await job.save();
 
     // AUTOMATIC NOTIFICATION DISPATCH (Matching Candidate Interest, States & Degrees)

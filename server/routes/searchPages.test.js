@@ -55,3 +55,13 @@ test('date-only deadlines expire after midnight in India', () => {
   assert.equal(isExpired({lastDate:'2026-02-30'}, '2026-12-05'), false);
   assert.equal(isExpired({lastDate:''}, '2026-12-05'), false);
 });
+
+test('upload auto-approval requires a confirmed single-location vacancy with source details', () => {
+  const { autoApprovePosting } = require('./searchPages');
+  const job = {...j, states:['Gujarat'], workCity:'Surat', noticePublicationDate:'2026-01-01', notificationUrl:'https://example.org/notice'};
+  assert.equal(autoApprovePosting(job,true)?.city,'Surat');
+  assert.equal(autoApprovePosting(job,false),null);
+  for (const fields of [{workCity:''},{states:['All India']},{states:['Gujarat','Delhi']},{noticePublicationDate:undefined},{notificationUrl:''},{lastDate:'2000-01-01'}]) {
+    assert.equal(autoApprovePosting({...job,...fields},true),null);
+  }
+});

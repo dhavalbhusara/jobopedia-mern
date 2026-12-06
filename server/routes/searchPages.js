@@ -44,6 +44,18 @@ function schema(j) {
     jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',
       addressCountry:'IN',addressRegion:v.region,...(v.city?{addressLocality:v.city}:{})}}};
 }
+function autoApprovePosting(job, confirmed) {
+  if (confirmed !== true || job.reviewHold || job.states?.length !== 1) return null;
+  const region = job.states[0];
+  if (!region || /[,/]|all india|pan india|multiple|remote|hybrid|central|nationwide|across india/i.test(region)) return null;
+  if (!job.workCity || !applyLink({applyUrl:job.notificationUrl}) || !job.lastDate ||
+      job.noticePublicationDate > job.lastDate) return null;
+  const posting = {
+    approved: true, role: job.title, employer: job.department,
+    datePosted: job.noticePublicationDate, region, city: job.workCity
+  };
+  return schema({...job, verifiedPosting:posting}) ? posting : null;
+}
 function sitemap(jobs) {
   const urls=['/',...Object.keys(pages).map(k=>'/'+k),...jobs.filter(j=>!expired(j)).map(path)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
@@ -144,4 +156,4 @@ function router(model=Job, shell=template) {
   }));
   return r;
 }
-module.exports={router,render,schema,sitemap};
+module.exports={router,render,schema,sitemap,autoApprovePosting};
