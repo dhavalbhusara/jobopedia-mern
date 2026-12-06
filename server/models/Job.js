@@ -16,6 +16,8 @@ function slugify(text) {
 
 const JobSchema = new mongoose.Schema({
   reviewHold: Boolean,
+  noticePublicationDate: String,
+  workCity: String,
   verifiedPosting: { approved: Boolean, role: String, employer: String, datePosted: String, region: String, city: String },
   title: { type: String, required: true },
   slug: { type: String, index: true },

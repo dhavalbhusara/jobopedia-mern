@@ -60,6 +60,14 @@ function SearchDetails({job,refresh}) {
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const previous=job.verifiedPosting || {};
+  const region = Array.isArray(job.states) && job.states.length > 1 ? '' : (job.state || job.states?.[0] || '');
+  const drafts = {
+    role: job.title,
+    employer: job.department,
+    datePosted: job.noticePublicationDate,
+    region: /[,/]|all india|pan india|multiple|remote|hybrid|central|nationwide|across india/i.test(region) ? '' : region,
+    city: job.workCity
+  };
   async function submit(e) {
     e.preventDefault();
     const approved=e.nativeEvent.submitter?.value==='approve';
@@ -78,9 +86,9 @@ function SearchDetails({job,refresh}) {
   return <details className="my-2 text-sm" onClick={e=>e.stopPropagation()}>
     <summary className="cursor-pointer font-semibold text-blue-700">Google Jobs details {previous.approved ? '(approved)' : '(needs review)'}</summary>
     <form onSubmit={submit} className="grid gap-2 p-3 bg-slate-50">
-      <p>Use the original employer notice. Approve only one open, India-based, on-site role with a matching description, deadline and working application link. Leave remote, mixed or uncertain listings unapproved.</p>
+      <p>Use the original employer notice. Approve only one open, India-based, on-site role with a matching description, deadline and working application link. Leave remote, mixed or uncertain listings unapproved. Suggested values come from the uploaded listing. Compare them with the official notice before approving.</p>
       {Object.entries({role:'Exact role title',employer:'Hiring employer',datePosted:'Original publication date',region:'State or union territory',city:'Work city'}).map(([key,label])=>
-        <label key={key}>{label}<input className="block border rounded p-2 w-full" type={key==='datePosted'?'date':'text'} name={key} required maxLength={180} defaultValue={previous[key] || ''}/></label>)}
+        <label key={key}>{label}<input className="block border rounded p-2 w-full" type={key==='datePosted'?'date':'text'} name={key} required maxLength={180} defaultValue={previous[key] || drafts[key] || ''}/></label>)}
       <label><input type="checkbox" required/> I verified these details against the employer notice.</label>
       <button disabled={busy} type="submit" value="approve" className="bg-blue-700 text-white rounded p-2">Approve Google Jobs details</button>
       {previous.approved && <button disabled={busy} type="submit" formNoValidate value="withdraw">Withdraw markup</button>}
@@ -414,6 +422,8 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
     lastDate: '2026-12-31',
     applyUrl: 'https://jobopedia.in',
     notificationUrl: '',
+    noticePublicationDate: '',
+    workCity: '',
     description: ''
   });
 
@@ -1365,6 +1375,8 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
         lastDate: '2026-12-31',
         applyUrl: 'https://jobopedia.in',
         notificationUrl: '',
+        noticePublicationDate: '',
+        workCity: '',
         description: ''
       });
       setSelectedStates(['All India / Central']);
@@ -1642,6 +1654,18 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
           </div>
 
           <form onSubmit={handleSingleJobSubmit} className="space-y-6">
+            <fieldset className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
+              <legend className="px-1 text-sm font-semibold">Optional details from the official notice</legend>
+              <label className="text-xs font-semibold">Notice publication date
+                <input type="date" className="mt-1 block w-full rounded border p-2" value={singleJob.noticePublicationDate || ''}
+                  onChange={e => setSingleJob({...singleJob, noticePublicationDate:e.target.value})}/>
+              </label>
+              <label className="text-xs font-semibold">Work city
+                <input className="mt-1 block w-full rounded border p-2" maxLength={180} value={singleJob.workCity || ''}
+                  onChange={e => setSingleJob({...singleJob, workCity:e.target.value})}/>
+              </label>
+            </fieldset>
+
             
             {/* Visual Job Post Type Selector */}
             <div className="space-y-2">

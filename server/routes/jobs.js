@@ -392,6 +392,14 @@ router.get('/:id', async (req, res) => {
 router.post('/', requireAdmin, async (req, res) => {
   try {
     let jobData = { ...req.body };
+    // Uploads carry review suggestions. Approval goes through the existing review endpoint.
+    delete jobData.verifiedPosting;
+    const { todayIST, validDay } = require('../utils/jobExpiry');
+    if (!validDay(jobData.noticePublicationDate) || jobData.noticePublicationDate > todayIST()) {
+      delete jobData.noticePublicationDate;
+    }
+    if (typeof jobData.workCity === 'string') jobData.workCity = jobData.workCity.trim().slice(0, 180);
+    else delete jobData.workCity;
 
     // Normalize states (support multiple states array and comma-separated string)
     let statesArr = [];
