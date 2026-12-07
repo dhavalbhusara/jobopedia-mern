@@ -280,41 +280,28 @@ export default function App() {
     fetch('https://jobopedia-backend.onrender.com/api/health').catch(() => {});
   }, []);
 
-  // Auto-track website traffic for Dhaval's Analytics Dashboard (1 visit per user per day with real IP)
+  // Traffic measurement is optional. The server sees the request IP; no external IP lookup.
   useEffect(() => {
-    const trackVisitor = async () => {
-      try {
-        let publicIp = sessionStorage.getItem('jobopedia_client_ip') || '';
-        if (!publicIp) {
-          try {
-            const ipRes = await fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(2500) });
-            const ipData = await ipRes.json();
-            if (ipData && ipData.ip) {
-              publicIp = ipData.ip;
-              sessionStorage.setItem('jobopedia_client_ip', publicIp);
-            }
-          } catch (e) {}
-        }
-
-        const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
-        const deviceType = isMobileDevice ? 'Mobile' : 'Desktop';
-        const browser = navigator.userAgent.includes('Chrome') ? 'Chrome' : (navigator.userAgent.includes('Firefox') ? 'Firefox' : (navigator.userAgent.includes('Safari') ? 'Safari' : 'Browser'));
-
-        fetch('/api/analytics/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            page: currentView,
-            deviceType,
-            browser,
-            state: user?.state || 'All India',
-            clientIp: publicIp
-          })
-        }).catch(() => {});
-      } catch (e) {}
+    let sent = false;
+    const trackVisitor = () => {
+      let consent;
+      try { consent = JSON.parse(localStorage.getItem('jobopedia_cookie_consent')); } catch {}
+      if (sent || consent?.version !== 2 || consent.analytics !== true) return;
+      sent = true;
+      const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+      const browser = /Edg\//.test(navigator.userAgent) ? 'Edge'
+        : /Firefox/.test(navigator.userAgent) ? 'Firefox'
+        : /Chrome/.test(navigator.userAgent) ? 'Chrome'
+        : /Safari/.test(navigator.userAgent) ? 'Safari' : 'Browser';
+      fetch('/api/analytics/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: currentView, deviceType: isMobile ? 'Mobile' : 'Desktop', browser })
+      }).catch(() => {});
     };
-
+    window.addEventListener('jobopedia_cookie_consent_updated', trackVisitor);
     trackVisitor();
+    return () => window.removeEventListener('jobopedia_cookie_consent_updated', trackVisitor);
   }, [currentView]);
 
   const handleOpenJobDetail = (job, updateUrl = true) => {

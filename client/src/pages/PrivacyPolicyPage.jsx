@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage({ setCurrentView }) {
                 <li>Web Push Subscription Token (FCM / Service Worker)</li>
                 <li>Device Platform (Mobile Phone or Desktop PC)</li>
                 <li>Browser Environment (Chrome, Safari, Firefox, Edge)</li>
-                <li>Aggregate site traffic analytics</li>
+                <li>Optional site traffic measurement (IP address, page, browser and device type) when enabled</li>
               </ul>
             </div>
 
@@ -196,7 +196,7 @@ export default function PrivacyPolicyPage({ setCurrentView }) {
             </p>
             <ul className="space-y-2 list-disc pl-5 leading-relaxed">
               <li>
-                <strong>Third-Party Vendors:</strong> Third-party vendors, including <strong>Google</strong>, use cookies to serve advertisements based on a user's prior visits to Jobopedia or other websites across the Internet.
+                <strong>Optional advertising:</strong> Jobopedia loads the Google advertising tag only if you allow Advertising in Cookie Preferences. Google and its advertising partners may use cookies to serve ads based on past site visits, subject to applicable Google consent controls.
               </li>
               <li>
                 <strong>Google Advertising &amp; DART Cookies:</strong> Google's use of advertising cookies (such as the DoubleClick DART cookie and Google Publisher Tag identifiers) enables it and its advertising partners to serve ads to our users based on their visit to our sites and/or other sites on the World Wide Web.
@@ -276,7 +276,7 @@ export default function PrivacyPolicyPage({ setCurrentView }) {
                     <td className="p-2.5">Jobopedia Local</td>
                     <td className="p-2.5"><span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-bold">Strictly Necessary</span></td>
                     <td className="p-2.5">1 Year</td>
-                    <td className="p-2.5">Records user consent choices (All Cookies vs. Essential Only) to honor user privacy.</td>
+                    <td className="p-2.5">Stores your advertising and traffic measurement choices on this browser.</td>
                   </tr>
                 </tbody>
               </table>

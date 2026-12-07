@@ -7,6 +7,7 @@ const Notification = require('../models/Notification');
 const { sendWebPushToAll } = require('../utils/webPushHelper');
 const { requireAdmin } = require('../middleware/auth');
 const { isExpired, todayIST } = require('../utils/jobExpiry');
+const { buildDeadlineCalendar } = require('../utils/deadlineCalendar');
 const { matchesJobState } = require('../utils/jobLocation');
 const ORGANIZED_JOBS = require('../data/organizedJobs');
 
@@ -244,91 +245,14 @@ router.get('/sector-stats', async (req, res) => {
   }
 });
 
-// GET /api/jobs/weekly-calendar (Generates 1 to 7 dates with live jobs, description & salary)
-router.get('/weekly-calendar', async (req, res) => {
+// GET /api/jobs/weekly-calendar (Current IST month, grouped by application deadline)
+router.get('/weekly-calendar', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
-    res.setHeader('Cache-Control', 'no-store');
-    let dbJobs = [];
-    try {
-      dbJobs = await Job.find({ category: 'govt', reviewHold: { $ne: true } }).lean();
-    } catch (e) {}
-
-    if (!dbJobs || dbJobs.length === 0) {
-      dbJobs = FALLBACK_JOBS.filter(j => j.category === 'govt');
-    }
-
-    const todayStr = todayIST();
-    dbJobs = dbJobs.filter(j => !isExpired(j, todayStr));
-
-    const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const days = [];
-
-    for (let i = 1; i <= 7; i++) {
-      // Automatic sync: If job has dayNumber use it, otherwise distribute by index / lastDate
-      const dayJobs = dbJobs.filter((j, idx) => {
-        if (j.dayNumber === i) return true;
-        if (!j.dayNumber) {
-          // If no dayNumber, auto-calculate from index or date
-          const assignedDay = ((idx % 7) + 1);
-          return assignedDay === i;
-        }
-        return false;
-      });
-
-      days.push({
-        dayNumber: i,
-        dayName: dayNames[(i - 1) % 7],
-        dateStr: `${i}th Nov 2026`,
-        jobsCount: dayJobs.length,
-        jobs: dayJobs
-      });
-    }
-
-    res.json({
-      success: true,
-      monthName: "November 2026",
-      todayDay: 3,
-      weeks: [
-        {
-          id: "w1",
-          label: "Week 1",
-          range: "1 - 7",
-          startDay: 1,
-          endDay: 7,
-          totalJobsInWeek: days.reduce((acc, d) => acc + d.jobsCount, 0),
-          days: days
-        },
-        {
-          id: "w2",
-          label: "Week 2",
-          range: "8 - 14",
-          startDay: 8,
-          endDay: 14,
-          totalJobsInWeek: 2,
-          days: []
-        },
-        {
-          id: "w3",
-          label: "Week 3",
-          range: "15 - 21",
-          startDay: 15,
-          endDay: 21,
-          totalJobsInWeek: 3,
-          days: []
-        },
-        {
-          id: "w4",
-          label: "Week 4",
-          range: "22 - 28",
-          startDay: 22,
-          endDay: 28,
-          totalJobsInWeek: 1,
-          days: []
-        }
-      ]
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    const jobs = await Job.find({ category: { $in: ['govt', 'government'] }, reviewHold: { $ne: true } }).lean();
+    return res.json({ success: true, ...buildDeadlineCalendar(jobs) });
+  } catch {
+    return res.status(503).json({ success: false, error: 'The deadline calendar is temporarily unavailable.' });
   }
 });
 

@@ -1,27 +1,24 @@
 import { todayIST } from '../utils/jobExpiry';
-import { buildDeadlineCalendar } from '../utils/deadlineCalendar';
 import React, { useState, useEffect } from 'react';
-import { Landmark, Sparkles, DollarSign, FileText, ExternalLink, ArrowRight, X, Share2 } from 'lucide-react';
+import { Landmark, Sparkles, DollarSign, FileText, Share2 } from 'lucide-react';
 
-export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly-calendar' }) {
+export default function WeeklyGovtJobCalendar({ sectionId = 'weekly-calendar' }) {
   const today = Number(todayIST().slice(-2));
   const [calendarData, setCalendarData] = useState(null);
   const [selectedWeekIdx, setSelectedWeekIdx] = useState(() => Math.floor((today - 1) / 7));
   const [selectedDayNum, setSelectedDayNum] = useState(today);
-  const [modalJob, setModalJob] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/jobs', { signal: controller.signal })
+    fetch('/api/jobs/weekly-calendar', { signal: controller.signal })
       .then(res => {
         if (!res.ok) throw new Error('Job listings are unavailable');
         return res.json();
       })
       .then(body => {
-        const jobs = Array.isArray(body) ? body : body.jobs;
-        if (!Array.isArray(jobs)) throw new Error('Job listings are unavailable');
-        if (!controller.signal.aborted) setCalendarData(buildDeadlineCalendar(jobs));
+        if (!Array.isArray(body.weeks) || !body.weeks.length) throw new Error('Job listings are unavailable');
+        if (!controller.signal.aborted) setCalendarData(body);
       })
       .catch(() => {})
       .finally(() => {
@@ -54,27 +51,17 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
   const days = activeWeek.days;
   const activeDay = days.find(d => d.dayNumber === selectedDayNum) || days[0];
 
-  const triggerHelpDesk = (title) => {
-    const text = encodeURIComponent(`Namaste Jobopedia Help Desk,\n\nI want assistance applying for: *${title}*.\nPlease guide me.`);
-    window.open(`https://wa.me/918487944035?text=${text}`, "_blank");
-  };
-
-  const handleShareJob = (e, job) => {
-    e.stopPropagation();
-    const jobId = job.slug || job._id || job.id;
-    const shareUrl = typeof window !== 'undefined'
-      ? `${window.location.origin}/?job=${encodeURIComponent(jobId)}`
-      : `https://jobopedia.in/?job=${encodeURIComponent(jobId)}`;
-
-    if (navigator.share) {
-      navigator.share({
-        title: job.title,
-        text: `🏛️ *${job.title}*\n🏢 ${job.department || 'Government of Gujarat / India'}\n💰 Salary: ${job.salary}\n📅 Last Date: ${job.lastDate}\n\n👉 Apply here:\n${shareUrl}`,
-        url: shareUrl
-      }).catch(() => {});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareUrl);
-      alert(`✅ Job Share Link Copied!\n\n${shareUrl}\n\nSend this link to anyone to directly open this job.`);
+  const jobPath = job => '/job/' + encodeURIComponent(job._id || job.id || job.slug);
+  const handleShareJob = async (job) => {
+    const url = new URL(jobPath(job), window.location.origin).href;
+    try {
+      if (navigator.share) await navigator.share({ title: job.title, url });
+      else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        window.alert('Job link copied.');
+      } else window.prompt('Copy this job link:', url);
+    } catch (error) {
+      if (error.name !== 'AbortError') window.prompt('Copy this job link:', url);
     }
   };
 
@@ -206,7 +193,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
                 </div>
 
                 <div className="text-[10px] text-blue-300 font-semibold group-hover:underline flex items-center justify-between pt-1 border-t border-white/10">
-                  <span>{hasJobs ? "View Pop-up" : "Open"}</span>
+                  <span>Select date</span>
                   <span>→</span>
                 </div>
               </div>
@@ -239,13 +226,12 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
               </div>
 
               {activeDay.jobsCount > 0 && (
-                <button
-                  onClick={() => setModalJob(activeDay.jobs[0])}
+                <a href={jobPath(activeDay.jobs[0])}
                   className="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black transition flex items-center space-x-1 shrink-0 shadow-md cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Open Full Pop-up Box</span>
-                </button>
+                  <span>View first listing</span>
+                </a>
               )}
             </div>
 
@@ -289,7 +275,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
                       <div className="bg-slate-950/60 border border-white/10 rounded-xl p-3 space-y-1">
                         <div className="flex items-center space-x-1.5 text-amber-300 text-[11px] font-extrabold">
                           <FileText className="w-3.5 h-3.5" />
-                          <span>Official Job Description &amp; Responsibilities:</span>
+                          <span>About this role:</span>
                         </div>
                         <p className="text-xs text-slate-200 font-medium leading-relaxed line-clamp-3">
                           {job.description}
@@ -309,32 +295,18 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
                     </div>
 
                     <div className="pt-2 border-t border-white/10 flex items-center gap-2">
-                      <button
-                        onClick={() => {
-                          if (onSelectJob) onSelectJob(job);
-                          else setModalJob(job);
-                        }}
+                      <a href={jobPath(job)}
                         className="flex-1 py-2 px-3 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold text-center transition cursor-pointer"
                       >
-                        View Full Details
-                      </button>
+                        View job details
+                      </a>
                       <button
                         type="button"
-                        onClick={(e) => handleShareJob(e, job)}
+                        onClick={() => handleShareJob(job)}
                         className="p-2 bg-white/10 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 rounded-xl text-xs font-bold transition flex items-center justify-center cursor-pointer shrink-0"
-                        title="Share this Job Direct Link"
+                        aria-label={`Share ${job.title}`}
                       >
                         <Share2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (onSelectJob) onSelectJob(job);
-                          else setModalJob(job);
-                        }}
-                        className="py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1 shrink-0 shadow-md cursor-pointer"
-                      >
-                        <span>Apply</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -346,77 +318,6 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
 
       </div>
 
-      {/* Pop-up Modal with Full Job Description & Salary */}
-      {modalJob && !isExpired(modalJob) && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border-2 border-amber-400/60 rounded-3xl p-6 sm:p-8 max-w-2xl w-full text-white shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
-              <div>
-                <span className="text-xs font-black uppercase px-2.5 py-1 rounded bg-blue-500/25 text-blue-300 border border-blue-400/30">
-                  {modalJob.department}
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-white mt-2">{modalJob.title}</h3>
-              </div>
-              <button 
-                onClick={() => setModalJob(null)} 
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg font-bold"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="bg-emerald-950/70 border border-emerald-500/50 rounded-2xl p-4">
-              <div className="text-xs font-bold text-emerald-300 uppercase">Official Pay Scale &amp; Monthly Salary</div>
-              <div className="text-xl sm:text-2xl font-black text-emerald-300 mt-1">{modalJob.salary}</div>
-              <p className="text-xs text-emerald-200/80 mt-1">Includes Basic Pay + DA + HRA + Transport &amp; Medical Allowances.</p>
-            </div>
-
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
-              <div className="text-xs font-bold text-amber-300">Official Job Description &amp; Scope:</div>
-              <p className="text-sm text-slate-200 leading-relaxed">{modalJob.description}</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-white/5 p-3 rounded-xl border border-white/10">
-                <span className="text-slate-400 block font-semibold">Educational Eligibility:</span>
-                <span className="font-bold text-white text-sm">{modalJob.eligibility}</span>
-              </div>
-              <div className="bg-white/5 p-3 rounded-xl border border-white/10">
-                <span className="text-slate-400 block font-semibold">Total Available Vacancies:</span>
-                <span className="font-bold text-white text-sm">{modalJob.vacancies} Posts</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
-              <div className="flex items-center gap-2">
-                <button 
-                  onClick={() => setModalJob(null)} 
-                  className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-                >
-                  Close
-                </button>
-                <button 
-                  type="button"
-                  onClick={(e) => handleShareJob(e, modalJob)} 
-                  className="px-3.5 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Share Job Link</span>
-                </button>
-              </div>
-              <a 
-                href={modalJob.applyUrl || 'https://jobopedia.in'} 
-                target="_blank" 
-                rel="noreferrer"
-                className="px-5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-lg transition flex items-center space-x-2 cursor-pointer"
-              >
-                <span>Submit Form on Official Portal</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

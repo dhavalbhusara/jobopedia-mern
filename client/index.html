@@ -105,9 +105,35 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     
-    <!-- Google AdSense Verification & Auto Ads -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2309467781992974"
-      crossorigin="anonymous"></script>
+    <!-- Keep AdSense ownership verification separate from optional advertising. -->
+    <meta name="google-adsense-account" content="ca-pub-2309467781992974" />
+    <script>
+      (function () {
+        var loaded = false;
+        function syncAdvertising() {
+          var preference;
+          try { preference = JSON.parse(localStorage.getItem('jobopedia_cookie_consent')); } catch (_) {}
+          var enabled = preference && preference.version === 2 && preference.advertising === true;
+          if (!enabled) {
+            // Stop an already loaded third-party tag by starting a clean page.
+            if (loaded) window.location.reload();
+            return;
+          }
+          if (loaded) return;
+          loaded = true;
+          var tag = document.createElement('script');
+          tag.async = true;
+          tag.crossOrigin = 'anonymous';
+          tag.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2309467781992974';
+          document.head.appendChild(tag);
+        }
+        window.addEventListener('jobopedia_cookie_consent_updated', syncAdvertising);
+        window.addEventListener('storage', function (event) {
+          if (event.key === 'jobopedia_cookie_consent' || event.key === null) syncAdvertising();
+        });
+        syncAdvertising();
+      })();
+    </script>
 
     <!-- Pre-load Stored Language into Google Translate Cookie before initialization -->
     <script>

@@ -6,14 +6,16 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
   const [showDetails, setShowDetails] = useState(false);
   const [preferences, setPreferences] = useState({
     essential: true, // Always true and locked
-    advertising: true, // Personalized recommendations & career announcements
-    analytics: true   // Traffic measurement & improvements
+    advertising: false,
+    analytics: false
   });
 
   useEffect(() => {
     try {
       const consent = localStorage.getItem('jobopedia_cookie_consent');
-      if (!consent) {
+      let saved;
+      try { saved = JSON.parse(consent); } catch {}
+      if (saved?.version !== 2) {
         // Show after 1 second for a smooth non-intrusive appearance
         const timer = setTimeout(() => setIsVisible(true), 1200);
         return () => clearTimeout(timer);
@@ -24,6 +26,13 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
   // Listen for custom event to re-open cookie preferences from Footer or Policy page
   useEffect(() => {
     const handleReopen = () => {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem('jobopedia_cookie_consent')); } catch {}
+      setPreferences({
+        essential: true,
+        advertising: saved?.version === 2 && saved.advertising === true,
+        analytics: saved?.version === 2 && saved.analytics === true
+      });
       setShowDetails(true);
       setIsVisible(true);
     };
@@ -35,6 +44,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
     try {
       localStorage.setItem('jobopedia_cookie_consent', JSON.stringify({
         status: 'accepted_all',
+        version: 2,
         essential: true,
         advertising: true,
         analytics: true,
@@ -49,6 +59,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
     try {
       localStorage.setItem('jobopedia_cookie_consent', JSON.stringify({
         status: 'essential_only',
+        version: 2,
         essential: true,
         advertising: false,
         analytics: false,
@@ -63,6 +74,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
     try {
       localStorage.setItem('jobopedia_cookie_consent', JSON.stringify({
         status: 'custom',
+        version: 2,
         essential: true,
         advertising: preferences.advertising,
         analytics: preferences.analytics,
@@ -93,7 +105,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
                 </h3>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-                Jobopedia uses cookies and related technologies to maintain authentic sessions, remember your regional language &amp; theme preferences, deliver verified employment notices, and serve relevant career opportunities.
+                Jobopedia uses cookies and related technologies to maintain authentic sessions, remember your regional language &amp; theme preferences, and, if you choose, load ads or measure site traffic.
               </p>
               <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                 <button
@@ -159,10 +171,11 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
               {/* Category 2: Personalization & Recommendations */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-black text-slate-900 dark:text-white">Personalized Recommendations</span>
+                  <span className="font-black text-slate-900 dark:text-white">Advertising</span>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
+                      aria-label="Advertising"
                       checked={preferences.advertising}
                       onChange={(e) => setPreferences({ ...preferences, advertising: e.target.checked })}
                       className="sr-only peer"
@@ -171,7 +184,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
                   </label>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Tailored job alerts, career opportunities, and partner announcements relevant to your profile.
+                  Allow Jobopedia to load Google advertising. Google may ask for separate consent where applicable.
                 </p>
               </div>
 
@@ -182,6 +195,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
+                      aria-label="Performance analytics"
                       checked={preferences.analytics}
                       onChange={(e) => setPreferences({ ...preferences, analytics: e.target.checked })}
                       className="sr-only peer"
@@ -190,7 +204,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
                   </label>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Aggregate anonymous visitor metrics and device compatibility diagnostics to optimize page speed.
+                  Allow site traffic measurement using your IP address, page and device type.
                 </p>
               </div>
 

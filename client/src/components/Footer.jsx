@@ -59,7 +59,7 @@ export default function Footer({ setCurrentView }) {
           <div className="space-y-2">
             <h4 className="font-black text-white text-sm">Quick Links</h4>
             <ul className="space-y-1.5 text-slate-400">
-              <li><button onClick={() => navigateTo('home', 'weekly-calendar')} className="hover:text-white transition cursor-pointer">Weekly Govt Calendar (1-7)</button></li>
+              <li><button onClick={() => navigateTo('home', 'weekly-calendar')} className="hover:text-white transition cursor-pointer">Government deadline calendar</button></li>
               <li><button onClick={() => navigateTo('home', 'jobs-section')} className="hover:text-white transition cursor-pointer">All India Job Directory</button></li>
               <li><button onClick={() => navigateTo('internships')} className="hover:text-white transition cursor-pointer">College &amp; Fresher Internships</button></li>
               <li><button onClick={() => navigateTo('preparation')} className="hover:text-white transition cursor-pointer">Exam Preparation Guide</button></li>
