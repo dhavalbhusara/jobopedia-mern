@@ -1,9 +1,51 @@
-import React, { useState, useEffect } from 'react';
-import WeeklyGovtJobCalendar from '../components/WeeklyGovtJobCalendar';
-import PersonalizedJobs from '../components/PersonalizedJobs';
-import MockTests from '../components/MockTests';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Search, ArrowRight, Sparkles, GraduationCap, Building2, Landmark, CheckCircle2, ChevronRight, User } from 'lucide-react';
 import { ALL_PRIVATE_SECTORS } from '../constants/referenceData';
+
+const WeeklyGovtJobCalendar = lazy(() => import('../components/WeeklyGovtJobCalendar'));
+const PersonalizedJobs = lazy(() => import('../components/PersonalizedJobs'));
+const MockTests = lazy(() => import('../components/MockTests'));
+
+function DeferredHomeSection({ id, label, children }) {
+  const section = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const node = section.current;
+    if (!node) return;
+    if (window.location.hash === '#' + id) {
+      setReady(true);
+      node.scrollIntoView();
+      return;
+    }
+    if (!('IntersectionObserver' in window)) {
+      setReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '160px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [id]);
+
+  const placeholder = (
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+      <div className="min-h-44 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <h2 className="text-lg font-bold">{label}</h2>
+      </div>
+    </div>
+  );
+
+  return (
+    <div ref={section} id={id} className="scroll-mt-24">
+      {ready ? <Suspense fallback={placeholder}>{children}</Suspense> : placeholder}
+    </div>
+  );
+}
 
 const DEPARTMENTS = [
   { id: 'UPSC', name: 'UPSC & Civil Services', icon: '/images/departments/upsc.svg', count: '1,056+ Posts', color: 'from-blue-500/10 to-indigo-500/10' },
@@ -424,14 +466,14 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
         </div>
       </section>
 
-      {/* Verified Central Bodies & Partners Bar */}
+      {/* Examples of organizations covered by the directory */}
       <section className="border-y border-slate-200/80 bg-white/70 backdrop-blur-md py-4 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
             <div className="shrink-0 flex items-center space-x-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
-                Verified Central Bodies &amp; Hiring Partners
+                Recruiting organizations covered
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-bold text-slate-700">
@@ -448,9 +490,9 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
       </section>
 
       {/* 📅 Weekly Government Job Calendar */}
-      <div id="weekly-calendar">
-        <WeeklyGovtJobCalendar onSelectJob={onSelectJob} />
-      </div>
+      <DeferredHomeSection id="weekly-calendar" label="Weekly government recruitment calendar">
+        <WeeklyGovtJobCalendar sectionId={null} onSelectJob={onSelectJob} />
+      </DeferredHomeSection>
 
       <section aria-labelledby="job-notice-checklist" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
         <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 dark:border-slate-700 p-5 sm:p-7">
@@ -464,7 +506,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
       </section>
 
       {/* 🎯 Targeted Jobs Directory (Passed with active department / search query) */}
-      <div id="jobs-section">
+      <DeferredHomeSection id="jobs-section" label="Job directory">
         <PersonalizedJobs 
           externalSearch={searchQuery} 
           externalSector={selectedSector}
@@ -472,12 +514,12 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
           onSelectJob={onSelectJob} 
           onClearFilters={handleClearFilters}
         />
-      </div>
+      </DeferredHomeSection>
 
       {/* 📝 Mock Tests Series */}
-      <div id="mock-tests">
-        <MockTests />
-      </div>
+      <DeferredHomeSection id="mock-tests" label="Mock tests">
+        <MockTests sectionId={null} />
+      </DeferredHomeSection>
 
     </div>
   );

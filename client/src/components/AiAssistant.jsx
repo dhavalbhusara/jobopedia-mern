@@ -17,7 +17,7 @@ export default function AiAssistant({ isOpen, setIsOpen }) {
     setTimeout(() => {
       let reply = "You can view complete recruitment details, syllabus, and pay scale on our weekly calendar above!";
       if (q.toLowerCase().includes('sarkari') || q.toLowerCase().includes('govt')) {
-        reply = "Upcoming top government recruitments include UPSC Civil Services (1,056 posts), SSC CGL (17,727 posts), and Railway RRB NTPC. Check our Weekly Calendar for all 1-7 date updates!";
+        reply = "Browse the Government Jobs page for current listings. Check the recruiting organization’s notice for eligibility and the application deadline.";
       } else if (q.toLowerCase().includes('resume') || q.toLowerCase().includes('ats')) {
         reply = "To get shortlisted by HR, match your resume skills to the Job Description keywords. Use our 'AI Resume Keywords' tool in the navbar!";
       } else if (q.toLowerCase().includes('salary')) {

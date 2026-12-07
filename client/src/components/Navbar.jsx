@@ -46,11 +46,11 @@ export default function Navbar({
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-3">
           <div className="flex items-center space-x-2 flex-1 min-w-0 mr-2 sm:mr-4">
             <span className="bg-[#F58220] text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase shrink-0">
-              {t('new_alerts', 'New Alerts')}
+              {t('new_alerts', 'Job Updates')}
             </span>
             <div className="overflow-hidden whitespace-nowrap flex-1 min-w-0">
               <span className="animate-marquee inline-block text-[11px] text-slate-200">
-                {t('top_ticker', '🇮🇳 UPSC Civil Services 2026 Notification Active • SSC CGL 17,727 Vacancies • GPSC Class 1 & 2 Online Form • Gujarat Police Constable Exam Schedule Released!')}
+                {t('top_ticker', 'Browse government jobs, private jobs and internships. Check the employer notice before applying.')}
               </span>
             </div>
           </div>

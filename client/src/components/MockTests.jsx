@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileCheck, Clock, CheckCircle2, Play, Award, Sparkles, BookOpen } from 'lucide-react';
 import CbtExamHall from './CbtExamHall';
 
-export default function MockTests() {
+export default function MockTests({ sectionId = 'mock-tests' }) {
   const [tests, setTests] = useState([]);
   const [activeTest, setActiveTest] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,7 +25,7 @@ export default function MockTests() {
   }
 
   return (
-    <section id="mock-tests" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <section id={sectionId ?? undefined} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <span className="text-xs font-black uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 inline-block">

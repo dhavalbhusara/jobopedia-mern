@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Landmark, Sparkles, DollarSign, FileText, ExternalLink, ArrowRight, X, Share2 } from 'lucide-react';
 import initialCalendarData from '../data/initialCalendar.json';
 
-export default function WeeklyGovtJobCalendar({ onSelectJob }) {
+export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly-calendar' }) {
   const [calendarData, setCalendarData] = useState(() => {
     try {
       const cached = localStorage.getItem('jobopedia_cached_calendar');
@@ -91,7 +91,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob }) {
   };
 
   return (
-    <section id="weekly-calendar" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <section id={sectionId ?? undefined} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div className="bg-gradient-to-br from-[#0B1E33] via-[#0F2942] to-[#0A1726] rounded-3xl p-3 sm:p-6 lg:p-8 text-white shadow-2xl border border-blue-800/60 relative overflow-hidden space-y-6">
         
         {/* Header */}
@@ -118,7 +118,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob }) {
 
           <div className="flex items-center space-x-2 shrink-0">
             <a
-              href="#jobs-feed"
+              href="/govt"
               className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-lg cursor-pointer"
             >
               <span>View All Govt Jobs Across India</span>

@@ -541,8 +541,8 @@ export const SUPPORTED_LANGUAGES = [
 export const UI_TRANSLATIONS = {
   gu: {
     // Top Bar
-    new_alerts: "નવી અપડેટ્સ",
-    top_ticker: "🇮🇳 UPSC સિવિલ સર્વિસિસ 2026 નોટિફિકેશન • SSC CGL 17,727 જગ્યાઓ • GPSC ક્લાસ 1 અને 2 ઓનલાઇન ફોર્મ • ગુજરાત પોલીસ કોન્સ્ટેબલ પરીક્ષા સમયપત્રક જાહેર!",
+    new_alerts: "નોકરીની માહિતી",
+    top_ticker: "સરકારી અને ખાનગી નોકરીઓ તથા ઇન્ટર્નશિપ જુઓ. અરજી કરતાં પહેલાં ભરતીની સત્તાવાર સૂચના તપાસો.",
     helpline: "હેલ્પ ડેસ્ક",
     grievance: "ફરિયાદ / Grievance",
 
@@ -658,8 +658,8 @@ export const UI_TRANSLATIONS = {
 
   hi: {
     // Top Bar
-    new_alerts: "नए अलर्ट्स",
-    top_ticker: "🇮🇳 UPSC सिविल सेवा 2026 अधिसूचना • SSC CGL 17,727 पद • GPSC क्लास 1 & 2 ऑनलाइन फॉर्म • गुजरात पुलिस कांस्टेबल परीक्षा समय सारिणी जारी!",
+    new_alerts: "नौकरी अपडेट",
+    top_ticker: "सरकारी नौकरियाँ, निजी नौकरियाँ और इंटर्नशिप देखें। आवेदन से पहले नियोक्ता की आधिकारिक सूचना देखें।",
     helpline: "हेल्प डेस्क",
     grievance: "शिकायत / Grievance",
 
@@ -775,8 +775,8 @@ export const UI_TRANSLATIONS = {
 
   en: {
     // Top Bar
-    new_alerts: "New Alerts",
-    top_ticker: "🇮🇳 UPSC Civil Services 2026 Notification Active • SSC CGL 17,727 Posts • GPSC Class 1 & 2 Online Forms • Gujarat Police Exam Schedule Out!",
+    new_alerts: "Job Updates",
+    top_ticker: "Browse government jobs, private jobs and internships. Check the employer notice before applying.",
     helpline: "Help Desk",
     grievance: "Grievance",
 
@@ -892,8 +892,8 @@ export const UI_TRANSLATIONS = {
 
   mr: {
     // Top Bar
-    new_alerts: "नवीन अपडेट्स",
-    top_ticker: "🇮🇳 UPSC नागरी सेवा 2026 अधिसूचना • SSC CGL 17,727 पदे • GPSC ऑनलाइन अर्ज • महाराष्ट्र व केंद्र सरकारी भरती वेळापत्रक जारी!",
+    new_alerts: "नोकरी अपडेट",
+    top_ticker: "सरकारी नोकऱ्या, खासगी नोकऱ्या आणि इंटर्नशिप पाहा. अर्ज करण्यापूर्वी अधिकृत जाहिरात तपासा.",
     helpline: "हेल्प डेस्क",
     grievance: "तक्रार निवारण",
 
