@@ -1,3 +1,4 @@
+import { matchesJobState } from '../utils/jobLocation';
 import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { Building2, MapPin, GraduationCap, Calendar, ArrowRight, ExternalLink, Search, Filter, ArrowLeft, Briefcase, Sparkles, Share2 } from 'lucide-react';
@@ -17,7 +18,6 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
     const controller = new AbortController();
     const { signal } = controller;
     const params = new URLSearchParams({ category: 'private' });
-    if (stateFilter !== 'all') params.set('state', stateFilter);
     if (qualFilter !== 'all') params.set('qualification', qualFilter);
     setLoading(true);
     setLoadError(false);
@@ -39,7 +39,7 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
 
     load();
     return () => controller.abort();
-  }, [stateFilter, qualFilter]);
+  }, [qualFilter]);
 
   const handleShareJob = (e, job) => {
     e.stopPropagation();
@@ -60,7 +60,7 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
     }
   };
 
-  const filtered = jobs.filter(j => !isExpired(j)).filter(j =>
+  const filtered = jobs.filter(j => !isExpired(j) && matchesJobState(j, stateFilter)).filter(j =>
     !search || 
     j.title.toLowerCase().includes(search.toLowerCase()) || 
     j.department?.toLowerCase().includes(search.toLowerCase())

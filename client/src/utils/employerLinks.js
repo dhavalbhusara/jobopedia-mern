@@ -10,3 +10,12 @@ export function employerLink(value) {
     return null;
   }
 }
+
+export function applicationLink(value) {
+  if (typeof value === 'string') {
+    const email = /^mailto:([a-z0-9._+\-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:\?[^\r\n]*)?$/i.exec(value.trim());
+    if (email) return { href: 'mailto:' + email[1], label: 'Apply by email' };
+  }
+  const href = employerLink(value);
+  return href ? { href, label: 'Open employer application link' } : null;
+}

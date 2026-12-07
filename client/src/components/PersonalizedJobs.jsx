@@ -1,3 +1,4 @@
+import { matchesJobState } from '../utils/jobLocation';
 import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -136,11 +137,10 @@ export default function PersonalizedJobs({
   const filteredJobs = allJobs.filter(job => !isExpired(job)).filter(job => {
     const isGovt = job.category === 'govt' || job.category === 'government' || job.sector === 'GOVERNMENT';
     const isIntern = job.category === 'internship';
-    const isPrivate = !isGovt && !isIntern;
 
     // Filter 1: Category Tab ('all', 'govt', 'private', 'internship')
     if (category === 'govt' && !isGovt) return false;
-    if (category === 'private' && !isPrivate) return false;
+    if (category === 'private' && (isGovt || isIntern)) return false;
     if (category === 'internship' && !isIntern) return false;
 
     // Filter 2: Sector Filter
@@ -161,15 +161,8 @@ export default function PersonalizedJobs({
       if (!hay.includes(q)) return false;
     }
 
-    // Filter 4: State Preference (Applies to Private & Internships)
-    if (isPrivate || isIntern) {
-      if (selectedState && selectedState !== 'all') {
-        const jobState = job.state || '';
-        if (jobState && jobState !== selectedState && jobState !== 'All India' && jobState !== 'Central') {
-          return false;
-        }
-      }
-    }
+    // A regional filter includes matching locations and nationwide listings.
+    if (!matchesJobState(job, selectedState)) return false;
 
     // Filter 5: Qualification Preference
     if (qualification && qualification !== 'all') {

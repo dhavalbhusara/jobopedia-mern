@@ -7,6 +7,7 @@ const Notification = require('../models/Notification');
 const { sendWebPushToAll } = require('../utils/webPushHelper');
 const { requireAdmin } = require('../middleware/auth');
 const { isExpired, todayIST } = require('../utils/jobExpiry');
+const { matchesJobState } = require('../utils/jobLocation');
 const ORGANIZED_JOBS = require('../data/organizedJobs');
 
 // Fallback Seed Jobs in case DB is newly starting or offline
@@ -86,16 +87,8 @@ router.get('/', async (req, res) => {
         if (!qStr.includes(qualification.toLowerCase())) return false;
       }
 
-      // State Filter Rule:
-      // Govt jobs shown for ALL states!
-      // Private jobs must match selected state
-      if (state && state !== 'all') {
-        if (job.category !== 'govt') {
-          if (job.state !== state && job.state !== 'All India' && job.state !== 'Central') {
-            return false;
-          }
-        }
-      }
+      // Regional results include the selected state and nationwide openings.
+      if (!matchesJobState(job, state)) return false;
 
       // Sector filter (Private Industry Sector or Govt Department)
       if (sector && sector !== 'all') {

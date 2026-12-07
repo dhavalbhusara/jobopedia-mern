@@ -1,4 +1,4 @@
-import { employerLink } from '../utils/employerLinks';
+import { applicationLink, employerLink } from '../utils/employerLinks';
 import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -83,7 +83,8 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
 
   const isGovt = currentJob.category === 'govt' || currentJob.sector === 'GOVERNMENT';
   const isInternship = currentJob.category === 'internship';
-  const applyLink = employerLink(currentJob.applyUrl);
+  const applyAction = applicationLink(currentJob.applyUrl);
+  const applyLink = applyAction?.href;
   const noticeLink = employerLink(currentJob.notificationUrl);
   const separateNotice = noticeLink && noticeLink !== applyLink;
 
@@ -232,7 +233,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             rel="noopener noreferrer"
             className="px-6 py-3.5 bg-gradient-to-r from-[#F58220] to-amber-500 hover:from-[#ea580c] hover:to-amber-600 text-slate-950 rounded-2xl text-xs sm:text-sm font-black shadow-lg transition flex items-center space-x-2 cursor-pointer group"
           >
-            <span>🚀 Apply Online (Official Portal)</span>
+            <span>{applyAction.label}</span>
             <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
           ) : <p className="text-xs">No application link listed.</p>}
@@ -460,7 +461,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
                 rel="noopener noreferrer"
                 className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl text-xs sm:text-sm font-black shadow-md transition flex items-center justify-center space-x-2 cursor-pointer group text-center"
               >
-                <span>🌐 Open Official Apply Portal</span>
+                <span>{applyAction.label}</span>
                 <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </a>
               ) : <p className="text-xs">No application link listed.</p>}
@@ -616,7 +617,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             rel="noopener noreferrer"
             className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer"
           >
-            <span>Apply on Official Portal</span>
+            <span>{applyAction.label}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
           ) : <p className="text-xs">No application link listed.</p>}

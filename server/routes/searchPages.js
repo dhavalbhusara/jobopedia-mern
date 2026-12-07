@@ -134,7 +134,9 @@ function router(model=Job, shell=template) {
     if (!j || j.reviewHold) return gone(res,404);
     if (expired(j)) return gone(res,410);
     if (id!==String(j._id)) return res.redirect(308,origin+path(j));
-    const data=schema(j), apply=applyLink(j);
+    const data=schema(j), webApply=applyLink(j);
+    const emailMatch = typeof j.applyUrl === 'string' && /^mailto:([a-z0-9._+\-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:\?[^\r\n]*)?$/i.exec(j.applyUrl.trim());
+    const apply = webApply || (emailMatch ? 'mailto:' + emailMatch[1] : '');
     const detail=[j.state,j.qualification,j.lastDate?'Apply by '+j.lastDate:''].filter(Boolean).join(' · ');
     const section=({govt:'govt',private:'private',internship:'internships'})[j.category]||'govt';
     const fields = [
@@ -149,7 +151,7 @@ function router(model=Job, shell=template) {
       '<h2>How to apply</h2><p>Check the application deadline, required documents and eligibility in the recruiting organization’s notice before submitting.</p>'+
       (notice ? '<p><a href="'+esc(notice)+'">Recruitment notice</a></p>' : '')+
       (data?'<p>'+esc([data.title,data.hiringOrganization.name,data.datePosted,j.verifiedPosting.city,j.verifiedPosting.region].filter(Boolean).join(' · '))+'</p>':'')+
-      (apply?'<p><a href="'+esc(apply)+'">Application details</a></p>':'')+
+      (apply?'<p><a href="'+esc(apply)+'">'+(emailMatch?'Apply by email':'Application details')+'</a></p>':'')+
       '<a href="/'+section+'">'+esc(pages[section][0])+'</a>';
     res.send(render(await shell(),path(j),j.title+' — '+j.department,
       [j.title,j.department,detail,j.description].join('. '),body,data));

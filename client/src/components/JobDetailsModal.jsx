@@ -1,4 +1,4 @@
-import { employerLink } from '../utils/employerLinks';
+import { applicationLink, employerLink } from '../utils/employerLinks';
 import { deadlineLabel } from '../utils/jobExpiry';
 import React from 'react';
 import { 
@@ -12,8 +12,8 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
 
   const isGovt = job.category === 'govt' || job.sector === 'GOVERNMENT';
   const isIntern = job.category === 'internship';
-  const applyUrl = employerLink(job.applyUrl) || employerLink(job.officialUrl);
-  const officialUrl = applyUrl || employerLink(job.notificationUrl);
+  const applyAction = applicationLink(job.applyUrl) || applicationLink(job.officialUrl);
+  const officialUrl = applyAction?.href || employerLink(job.notificationUrl);
 
   const handleShare = () => {
     const jobId = job.slug || job._id || job.id;
@@ -187,7 +187,7 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
                 rel="noopener noreferrer"
                 className="flex-1 sm:flex-none px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center space-x-2 cursor-pointer"
               >
-                <span>{applyUrl ? 'Open application link' : 'View recruitment notice'}</span>
+                <span>{applyAction?.label || 'View recruitment notice'}</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
               ) : <p className="text-xs">No application link listed.</p>}
