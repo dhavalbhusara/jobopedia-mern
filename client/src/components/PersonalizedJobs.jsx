@@ -9,6 +9,8 @@ import JobDetailsModal from './JobDetailsModal';
 import { ALL_INDIAN_STATES, ALL_QUALIFICATIONS, ALL_PRIVATE_SECTORS } from '../constants/referenceData';
 import initialJobsData from '../data/initialJobs.json';
 
+const JOBS_BATCH_SIZE = 24;
+
 export default function PersonalizedJobs({ 
   externalSearch = '', 
   externalSector = null,
@@ -46,6 +48,11 @@ export default function PersonalizedJobs({
   const [qualification, setQualification] = useState(loggedInUser?.qualification || 'all');
   const [searchQuery, setSearchQuery] = useState(externalSearch);
   const [selectedJobForModal, setSelectedJobForModal] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(JOBS_BATCH_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(JOBS_BATCH_SIZE);
+  }, [category, selectedSector, selectedState, qualification, searchQuery]);
 
   useEffect(() => {
     if (externalSearch !== undefined) {
@@ -323,7 +330,7 @@ export default function PersonalizedJobs({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filteredJobs.map((job) => {
+          {filteredJobs.slice(0, visibleCount).map((job) => {
             const isGovt = job.category === 'govt' || job.sector === 'GOVERNMENT';
             const isIntern = job.category === 'internship';
 
@@ -424,6 +431,21 @@ export default function PersonalizedJobs({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {!loading && filteredJobs.length > visibleCount && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount(count => count + JOBS_BATCH_SIZE)}
+            className="rounded-xl border border-blue-600 px-5 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-slate-800"
+          >
+            Show more jobs
+          </button>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Showing {visibleCount} of {filteredJobs.length} matching jobs
+          </p>
         </div>
       )}
 

@@ -7,6 +7,16 @@ import {
 
 const LanguageContext = createContext();
 
+function loadTranslationWidget() {
+  if (document.getElementById('jobopedia-translate-script')) return;
+  const script = document.createElement('script');
+  script.id = 'jobopedia-translate-script';
+  script.async = true;
+  script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  script.onerror = () => script.remove();
+  document.head.appendChild(script);
+}
+
 // Function to update Google Translate cookies and fire full DOM translation
 function triggerGoogleTranslate(langCode) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -36,6 +46,8 @@ function triggerGoogleTranslate(langCode) {
     document.cookie = `googtrans=/auto/${target}; domain=.${hostname}; path=/;`;
   }
 
+  loadTranslationWidget();
+
   const applyToSelect = (select) => {
     if (!select) return false;
     select.value = target;
@@ -54,10 +66,11 @@ function triggerGoogleTranslate(langCode) {
       if (s) {
         applyToSelect(s);
         clearInterval(interval);
-      } else if (tries > 12) {
+      } else if (tries >= 40) {
         clearInterval(interval);
       }
     }, 250);
+    return () => clearInterval(interval);
   }
 }
 
@@ -124,14 +137,12 @@ export function LanguageProvider({ children }) {
       }
     } catch (e) {}
 
-    // Translate entire webpage (all dynamic jobs and descriptions)
-    triggerGoogleTranslate(validLang);
   };
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = language;
-      triggerGoogleTranslate(language);
+      return triggerGoogleTranslate(language);
     }
   }, [language]);
 

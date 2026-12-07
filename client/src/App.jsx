@@ -42,7 +42,7 @@ const ComplaintModal = safeLazy(() => import('./components/ComplaintModal'));
 // Lightweight fallback spinner for view transitions
 function ViewLoader() {
   return (
-    <div className="py-24 text-center space-y-3">
+    <div role="status" className="min-h-screen min-h-[100svh] py-24 text-center space-y-3">
       <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto shadow-sm"></div>
       <div className="text-xs font-bold text-slate-500 dark:text-slate-400">Loading Content...</div>
     </div>
