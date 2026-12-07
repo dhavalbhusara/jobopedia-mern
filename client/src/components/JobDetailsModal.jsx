@@ -1,3 +1,4 @@
+import { employerLink } from '../utils/employerLinks';
 import { deadlineLabel } from '../utils/jobExpiry';
 import React from 'react';
 import { 
@@ -11,7 +12,8 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
 
   const isGovt = job.category === 'govt' || job.sector === 'GOVERNMENT';
   const isIntern = job.category === 'internship';
-  const officialUrl = job.applyUrl || job.officialUrl || job.notificationUrl || 'https://jobopedia.in';
+  const applyUrl = employerLink(job.applyUrl) || employerLink(job.officialUrl);
+  const officialUrl = applyUrl || employerLink(job.notificationUrl);
 
   const handleShare = () => {
     const jobId = job.slug || job._id || job.id;
@@ -22,7 +24,7 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
     if (navigator.share) {
       navigator.share({
         title: job.title,
-        text: `🏛️ *${job.title}*\n🏢 ${job.department || job.organization || job.company || 'Jobopedia'}\n💰 Salary: ${job.salary || 'Best in Industry'}\n📅 Last Date: ${deadlineLabel(job.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${job.title}*\n🏢 ${job.department || job.organization || job.company || 'Jobopedia'}\n💰 Salary: ${job.salary || 'See employer notice'}\n📅 Last Date: ${deadlineLabel(job.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -61,7 +63,7 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
 
             <span className="text-[10px] font-bold text-white/80 bg-white/10 px-2.5 py-1 rounded-full flex items-center space-x-1 border border-white/10">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-              <span>100% Verified Job Notification</span>
+              <span>Check the employer notice</span>
             </span>
           </div>
 
@@ -89,7 +91,7 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Salary / Stipend</span>
               <span className="text-sm sm:text-base font-black text-emerald-700 mt-0.5 block truncate">
-                {job.salary || 'Best in Industry'}
+                {job.salary || 'See employer notice'}
               </span>
             </div>
 
@@ -178,15 +180,17 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
                 Close
               </button>
 
-              <a
+              {officialUrl ? (
+                <a
                 href={officialUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 sm:flex-none px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl text-xs sm:text-sm font-black shadow-lg transition flex items-center justify-center space-x-2 cursor-pointer"
               >
-                <span>Submit Form on Official Portal</span>
+                <span>{applyUrl ? 'Open application link' : 'View recruitment notice'}</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
+              ) : <p className="text-xs">No application link listed.</p>}
             </div>
           </div>
 

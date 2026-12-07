@@ -1,3 +1,4 @@
+import { employerLink } from '../utils/employerLinks';
 import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -82,6 +83,9 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
 
   const isGovt = currentJob.category === 'govt' || currentJob.sector === 'GOVERNMENT';
   const isInternship = currentJob.category === 'internship';
+  const applyLink = employerLink(currentJob.applyUrl);
+  const noticeLink = employerLink(currentJob.notificationUrl);
+  const separateNotice = noticeLink && noticeLink !== applyLink;
 
   const jobIdentifier = currentJob._id || currentJob.id || currentJob.slug;
   const shareUrl = typeof window !== 'undefined'
@@ -198,7 +202,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
 
             <span className="bg-white/10 text-emerald-300 px-3 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 border border-white/10">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>100% Verified Notification</span>
+              <span>Check the employer notice</span>
             </span>
           </div>
 
@@ -221,8 +225,9 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
 
         {/* Action Button Strip */}
         <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/10">
-          <a
-            href={currentJob.applyUrl || 'https://jobopedia.in'}
+          {applyLink ? (
+            <a
+            href={applyLink}
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3.5 bg-gradient-to-r from-[#F58220] to-amber-500 hover:from-[#ea580c] hover:to-amber-600 text-slate-950 rounded-2xl text-xs sm:text-sm font-black shadow-lg transition flex items-center space-x-2 cursor-pointer group"
@@ -230,16 +235,17 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <span>🚀 Apply Online (Official Portal)</span>
             <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
+          ) : <p className="text-xs">No application link listed.</p>}
 
-          {currentJob.notificationUrl && (
+          {separateNotice && (
             <a
-              href={currentJob.notificationUrl}
+              href={noticeLink}
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-3.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center space-x-2 border border-white/15 cursor-pointer"
             >
               <FileText className="w-4 h-4 text-amber-300" />
-              <span>Download Official PDF</span>
+              <span>View recruitment notice</span>
             </a>
           )}
 
@@ -277,7 +283,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <span>Salary / Pay Scale</span>
           </div>
           <div className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
-            {currentJob.salary || 'Best in Industry'}
+            {currentJob.salary || 'See employer notice'}
           </div>
         </div>
 
@@ -288,7 +294,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <span>Total Vacancies</span>
           </div>
           <div className="text-xs sm:text-sm font-black text-emerald-700">
-            {currentJob.vacancies ? `${currentJob.vacancies} Posts` : 'Multiple Posts'}
+            {currentJob.vacancies ? `${currentJob.vacancies} Posts` : 'Not listed'}
           </div>
         </div>
 
@@ -332,7 +338,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <span>Age Limit</span>
           </div>
           <div className="text-xs sm:text-sm font-black text-slate-900 truncate">
-            {currentJob.ageLimit || '18 - 35 Years'}
+            {currentJob.ageLimit || 'See employer notice'}
           </div>
         </div>
 
@@ -405,7 +411,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
               <div className="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100 text-emerald-950 space-y-1.5">
                 <div className="font-bold text-xs uppercase tracking-wider text-emerald-800">Criteria Details:</div>
                 <p className="text-xs leading-relaxed">
-                  {currentJob.eligibility || 'Candidate must hold a degree or diploma from any recognized university or state technical examination board in India.'}
+                  {currentJob.eligibility || 'Eligibility details are not listed here. Check the employer notice.'}
                 </p>
               </div>
             </div>
@@ -423,9 +429,9 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 font-semibold space-y-2">
-              <div className="text-[11px] font-black uppercase text-indigo-700">Stages of Examination:</div>
+              <div className="text-[11px] font-black uppercase text-indigo-700">Selection stages:</div>
               <p className="text-xs text-slate-700 font-medium leading-relaxed">
-                {currentJob.selectionProcess || 'Online Computer Based Test (CBT) followed by Physical / Typing Skill Test and final Document Verification.'}
+                {currentJob.selectionProcess || 'Selection details are not listed here. Check the employer notice.'}
               </p>
             </div>
           </div>
@@ -442,13 +448,14 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
                 Official Application Portal
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                Direct official website link without any middleman or redirection.
+                Use the recruiting organization’s notice to check how to apply.
               </p>
             </div>
 
             <div className="space-y-3">
-              <a
-                href={currentJob.applyUrl || 'https://jobopedia.in'}
+              {applyLink ? (
+                <a
+                href={applyLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl text-xs sm:text-sm font-black shadow-md transition flex items-center justify-center space-x-2 cursor-pointer group text-center"
@@ -456,22 +463,23 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
                 <span>🌐 Open Official Apply Portal</span>
                 <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </a>
+              ) : <p className="text-xs">No application link listed.</p>}
 
-              {currentJob.notificationUrl && (
+              {separateNotice && (
                 <a
-                  href={currentJob.notificationUrl}
+                  href={noticeLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2 cursor-pointer text-center"
                 >
                   <FileText className="w-4 h-4 text-slate-500" />
-                  <span>Download Advertisement (PDF)</span>
+                  <span>View recruitment notice</span>
                 </a>
               )}
             </div>
 
             <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-[11px] text-amber-900 leading-relaxed font-medium">
-              ⚠️ <strong>Important:</strong> Check that all details (Name, DOB, Marksheet) match your official Aadhaar and SSC certificate before clicking Final Submit on the official website.
+              ⚠️ <strong>Important:</strong> Follow the employer’s instructions for the documents required with your application.
             </div>
           </div>
 
@@ -559,7 +567,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <div className="space-y-2 text-xs text-slate-300">
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Zero Form Rejection Guarantee</span>
+                <span>Application form guidance</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -601,8 +609,9 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
         </div>
 
         <div className="flex items-center space-x-3 w-full sm:w-auto">
-          <a
-            href={currentJob.applyUrl || 'https://jobopedia.in'}
+          {applyLink ? (
+            <a
+            href={applyLink}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center justify-center space-x-1.5 cursor-pointer"
@@ -610,6 +619,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <span>Apply on Official Portal</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
+          ) : <p className="text-xs">No application link listed.</p>}
         </div>
       </div>
 
