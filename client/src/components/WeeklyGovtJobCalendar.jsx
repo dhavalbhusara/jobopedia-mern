@@ -1,6 +1,6 @@
 import { todayIST } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
-import { Landmark, Sparkles, DollarSign, FileText, Share2 } from 'lucide-react';
+import { Landmark, Sparkles, DollarSign, FileText, ArrowRight, Share2 } from 'lucide-react';
 
 export default function WeeklyGovtJobCalendar({ sectionId = 'weekly-calendar' }) {
   const today = Number(todayIST().slice(-2));

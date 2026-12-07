@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   ShieldCheck, Lock, Bell, Eye, Database, FileText, 
-  HelpCircle, ArrowLeft, CheckCircle2, Phone, Mail, MapPin 
+  HelpCircle, ArrowLeft, CheckCircle2, Phone, Mail, MapPin, ExternalLink 
 } from 'lucide-react';
 
 export default function PrivacyPolicyPage({ setCurrentView }) {
