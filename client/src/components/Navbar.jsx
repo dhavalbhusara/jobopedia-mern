@@ -114,7 +114,9 @@ export default function Navbar({
             >
               <img 
                 src="/images/jobopedia-icon.png" 
-                alt="Jobopedia Icon" 
+                alt=""
+                width="40"
+                height="40"
                 className="w-6 h-6 sm:w-10 sm:h-10 object-contain shrink-0 group-hover:scale-105 transition-transform"
                 onError={(e) => { e.target.src = '/images/careersetu-icon.png'; }}
               />

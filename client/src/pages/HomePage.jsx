@@ -331,7 +331,11 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
                   <div className="w-12 h-12 rounded-xl bg-white shadow-xs p-2.5 flex items-center justify-center border border-slate-100 group-hover:scale-110 transition-transform">
                     <img 
                       src={dept.icon} 
-                      alt={dept.name} 
+                      alt=""
+                      width="28"
+                      height="28"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain"
                       onError={(e) => { e.target.style.display = 'none'; }}
                     />
@@ -447,6 +451,17 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
       <div id="weekly-calendar">
         <WeeklyGovtJobCalendar onSelectJob={onSelectJob} />
       </div>
+
+      <section aria-labelledby="job-notice-checklist" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 dark:border-slate-700 p-5 sm:p-7">
+          <h2 id="job-notice-checklist" className="text-xl font-bold text-slate-900 dark:text-white">Check a job notice before you apply</h2>
+          <ol className="list-decimal pl-6 mt-3 space-y-2 text-base leading-relaxed text-slate-700 dark:text-slate-200">
+            <li>Open the recruiting organization's notice. Match the post name and advertisement number, and check for a revised notice or deadline extension.</li>
+            <li>Check the eligibility cutoff date and required qualifications before paying a fee. The closing time for submitting an application may differ from the payment deadline.</li>
+            <li>Apply through the employer's portal and save your submission confirmation. If the listing and official notice disagree, follow the notice and <a className="text-blue-700 dark:text-blue-300 underline" href="/contact">report the difference</a>.</li>
+          </ol>
+        </div>
+      </section>
 
       {/* 🎯 Targeted Jobs Directory (Passed with active department / search query) */}
       <div id="jobs-section">

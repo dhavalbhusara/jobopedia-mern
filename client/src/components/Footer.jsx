@@ -4,7 +4,7 @@ import { Mail, Phone, Instagram } from 'lucide-react';
 export default function Footer({ setCurrentView }) {
   const triggerHelpDesk = () => {
     const text = encodeURIComponent("Namaste Jobopedia Help Desk,\n\nI want assistance with online form submission.");
-    window.open("https://wa.me/918487944035?text=" + text, "_blank");
+    window.open("https://wa.me/918487944035?text=" + text, "_blank", "noopener,noreferrer");
   };
 
   const navigateTo = (view, sectionId) => {
@@ -24,13 +24,13 @@ export default function Footer({ setCurrentView }) {
           
           <div className="space-y-3">
             <div className="flex items-center space-x-2">
-              <img src="/images/jobopedia-icon.png" alt="Jobopedia" className="w-8 h-8 rounded-lg" onError={(e) => { e.target.src = '/images/careersetu-icon.png'; }} />
+              <img src="/images/jobopedia-icon.png" alt="" width="32" height="32" loading="lazy" decoding="async" className="w-8 h-8 rounded-lg" onError={(e) => { e.target.src = '/images/careersetu-icon.png'; }} />
               <span className="text-xl font-black text-white">
                 Job<span className="text-[#F58220]">opedia</span>
               </span>
             </div>
             <p className="text-slate-400 leading-relaxed font-medium">
-              India's premier verified employment ecosystem providing automated daily government notifications, corporate placements, and certified online application assistance.
+              An independent resource for government jobs, private-sector openings and internships in India.
             </p>
             <div className="space-y-1.5 pt-1 text-slate-300">
               <div className="flex items-center space-x-2">
@@ -71,19 +71,18 @@ export default function Footer({ setCurrentView }) {
             <h4 className="font-black text-white text-sm">Organization</h4>
             <ul className="space-y-1.5 text-slate-400">
               <li><button onClick={() => navigateTo('about')} className="hover:text-white transition cursor-pointer">About Jobopedia</button></li>
-              <li><button onClick={() => navigateTo('privacy-policy')} className="hover:text-amber-400 font-semibold transition cursor-pointer">Privacy Policy &amp; Terms</button></li>
+              <li><button onClick={() => navigateTo('privacy-policy')} className="hover:text-amber-400 font-semibold transition cursor-pointer">Privacy Policy</button></li>
               <li><button onClick={() => navigateTo('privacy-policy', 'cookie-policy-section')} className="hover:text-amber-300 font-semibold transition cursor-pointer">🍪 Cookie Policy</button></li>
               <li><button onClick={() => navigateTo('contact')} className="hover:text-white transition cursor-pointer">Contact Support Desk</button></li>
-              <li>UPSC Civil Services 2026</li>
-              <li>Gujarat Police Constable &amp; PSI</li>
-              <li>SSC CGL &amp; Railway RRB NTPC</li>
+              <li><a href="/govt" className="hover:text-white transition">Government jobs</a></li>
+              <li><a href="/private" className="hover:text-white transition">Private jobs</a></li>
             </ul>
           </div>
 
           <div className="space-y-2">
             <h4 className="font-black text-white text-sm">Help Desk</h4>
             <p className="text-slate-400 leading-relaxed font-medium">
-              Ghar baithe WhatsApp se online form bharwayen bina kisi mistake ya rejection risk ke.
+              Ask the help desk about application assistance. The employer decides eligibility and selection.
             </p>
             <div className="space-y-2 pt-1">
               <button

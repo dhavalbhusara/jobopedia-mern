@@ -85,7 +85,7 @@
       "destination": "https://jobopedia-backend.onrender.com/api/:path*"
     },
     {
-      "source": "/:path((?!api/job-indexing$).*)",
+      "source": "/:path(about-us|contact-us|support|privacy|policy|terms|prep|exam-prep|syllabus|govt-jobs|government-jobs|sarkari|private-jobs|corporate-jobs|internship|mocktests|cbt|admin|admin-dashboard|user-dashboard|dashboard|candidate-panel)",
       "destination": "/index.html"
     }
   ],
