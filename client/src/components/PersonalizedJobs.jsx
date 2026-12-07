@@ -1,4 +1,4 @@
-import { isExpired } from '../utils/jobExpiry';
+import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
   Search, MapPin, GraduationCap, IndianRupee, Landmark, 
@@ -123,7 +123,7 @@ export default function PersonalizedJobs({
     if (navigator.share) {
       navigator.share({
         title: job.title,
-        text: `🏛️ *${job.title}*\n🏢 ${job.department || job.organization || job.company}\n💰 Salary: ${job.salary}\n📅 Last Date: ${job.lastDate}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${job.title}*\n🏢 ${job.department || job.organization || job.company}\n💰 Salary: ${job.salary}\n📅 Last Date: ${deadlineLabel(job.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -403,7 +403,7 @@ export default function PersonalizedJobs({
                 {/* Actions: REDIRECTS TO FULL JOB DETAILS PAGE (NO WHATSAPP!) */}
                 <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                   <span className="text-[10px] font-bold text-slate-400">
-                    Till: {job.lastDate || 'Closing Soon'}
+                    Till: {deadlineLabel(job.lastDate)}
                   </span>
 
                   <div className="flex items-center space-x-1.5">

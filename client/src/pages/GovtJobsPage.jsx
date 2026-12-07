@@ -1,57 +1,45 @@
-import { isExpired } from '../utils/jobExpiry';
+import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { Landmark, MapPin, GraduationCap, Calendar, ArrowRight, ExternalLink, Search, Filter, ArrowLeft, ShieldCheck, Eye, Share2 } from 'lucide-react';
 import JobDetailsModal from '../components/JobDetailsModal';
 import { ALL_INDIAN_STATES, ALL_QUALIFICATIONS } from '../constants/referenceData';
-import initialJobsData from '../data/initialJobs.json';
 
 export default function GovtJobsPage({ setCurrentView, onSelectJob }) {
-  const initialGovt = Array.isArray(initialJobsData) ? initialJobsData.filter(j => j.category === 'govt' || j.category === 'government' || j.sector === 'GOVERNMENT') : [];
-  const [jobs, setJobs] = useState(initialGovt);
-  const [loading, setLoading] = useState(initialGovt.length === 0);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [stateFilter, setStateFilter] = useState('all');
   const [qualFilter, setQualFilter] = useState('all');
   const [selectedJobModal, setSelectedJobModal] = useState(null);
 
   useEffect(() => {
-    fetchJobs();
-  }, [stateFilter, qualFilter]);
-
-  const fetchJobs = () => {
-    setLoading(jobs.length === 0);
+    const controller = new AbortController();
+    const { signal } = controller;
     const params = new URLSearchParams({ category: 'govt' });
     if (stateFilter !== 'all') params.set('state', stateFilter);
     if (qualFilter !== 'all') params.set('qualification', qualFilter);
+    setLoading(true);
+    setLoadError(false);
+    setJobs([]);
 
-    fetch(`/api/jobs?${params.toString()}`)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        if (data.success && Array.isArray(data.jobs) && data.jobs.length > 0) {
-          setJobs(data.jobs);
-        } else if (jobs.length === 0) {
-          // If state/qual filter matched nothing from API, fallback to client-filtered initialGovt
-          const filteredFallback = initialGovt.filter(j => {
-            if (stateFilter !== 'all' && j.state && j.state !== stateFilter && j.state !== 'Central' && j.state !== 'All India') return false;
-            if (qualFilter !== 'all' && j.qualification && !j.qualification.toLowerCase().includes(qualFilter.toLowerCase())) return false;
-            return true;
-          });
-          setJobs(filteredFallback);
-        }
-      })
-      .catch(() => {
-        fetch(`https://jobopedia-backend.onrender.com/api/jobs?${params.toString()}`)
-          .then(r => r.json())
-          .then(d => {
-            if (d.success && Array.isArray(d.jobs) && d.jobs.length > 0) setJobs(d.jobs);
-          })
-          .catch(() => {});
-      })
-      .finally(() => setLoading(false));
-  };
+    async function load() {
+      try {
+        const response = await fetch('/api/jobs?' + params.toString(), { signal });
+        if (!response.ok) throw new Error('Listings unavailable');
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.jobs)) throw new Error('Invalid listings response');
+        if (!signal.aborted) setJobs(data.jobs);
+      } catch {
+        if (!signal.aborted) setLoadError(true);
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [stateFilter, qualFilter]);
 
   const triggerHelpDesk = (jobTitle) => {
     const text = encodeURIComponent(`Namaste Jobopedia Help Desk,\n\nI want assistance applying for Government Job: *${jobTitle}*.\nPlease guide me.`);
@@ -68,7 +56,7 @@ export default function GovtJobsPage({ setCurrentView, onSelectJob }) {
     if (navigator.share) {
       navigator.share({
         title: job.title,
-        text: `🏛️ *${job.title}*\n🏢 ${job.department || 'Government Job'}\n💰 Salary: ${job.salary || 'Govt Pay Matrix'}\n📅 Last Date: ${job.lastDate || 'Closing Soon'}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${job.title}*\n🏢 ${job.department || 'Government Job'}\n💰 Salary: ${job.salary || 'Govt Pay Matrix'}\n📅 Last Date: ${deadlineLabel(job.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -165,7 +153,10 @@ export default function GovtJobsPage({ setCurrentView, onSelectJob }) {
 
       {/* Jobs Grid */}
       <div className="grid grid-cols-1 gap-4">
-        {filtered.map(job => (
+        {loading && <p role="status">Loading listings…</p>}
+        {!loading && loadError && <p role="alert">Listings are temporarily unavailable. Please refresh the page to try again.</p>}
+        {!loading && !loadError && filtered.length === 0 && <p role="status">No jobs match these filters.</p>}
+        {!loading && !loadError && filtered.map(job => (
           <div key={job.id || job._id} className="bg-white rounded-3xl p-6 border border-slate-200 hover:border-blue-500 shadow-xs hover:shadow-md transition flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-2.5 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +190,7 @@ export default function GovtJobsPage({ setCurrentView, onSelectJob }) {
                 </span>
                 <span className="flex items-center space-x-1 text-red-600">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>Last Date: <strong>{job.lastDate || 'Closing Soon'}</strong></span>
+                  <span>Last Date: <strong>{deadlineLabel(job.lastDate)}</strong></span>
                 </span>
               </div>
             </div>

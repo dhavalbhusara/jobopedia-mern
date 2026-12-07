@@ -1,3 +1,4 @@
+import { deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
   User, Mail, Phone, MapPin, GraduationCap, Briefcase, 
@@ -73,7 +74,7 @@ export default function UserDashboard({ user, setUser, setCurrentView, openResum
     if (navigator.share) {
       navigator.share({
         title: job.title,
-        text: `🏛️ *${job.title}*\n🏢 ${job.organization || job.company || job.department || 'Job Vacancy'}\n💰 Salary: ${job.salary || 'Best in Industry'}\n📅 Last Date: ${job.lastDate || 'Closing Soon'}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${job.title}*\n🏢 ${job.organization || job.company || job.department || 'Job Vacancy'}\n💰 Salary: ${job.salary || 'Best in Industry'}\n📅 Last Date: ${deadlineLabel(job.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -562,7 +563,7 @@ export default function UserDashboard({ user, setUser, setCurrentView, openResum
 
                       <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                         <div className="text-[11px] text-slate-500">
-                          Last Date: <span className="font-bold text-rose-600">{job.lastDate || 'Apply Soon'}</span>
+                          Last Date: <span className="font-bold text-rose-600">{deadlineLabel(job.lastDate)}</span>
                         </div>
 
                         <div className="flex items-center space-x-1.5">
@@ -649,7 +650,7 @@ export default function UserDashboard({ user, setUser, setCurrentView, openResum
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                        <span className="text-xs font-bold text-rose-600">Deadline: {job.lastDate || 'Ongoing'}</span>
+                        <span className="text-xs font-bold text-rose-600">Deadline: {deadlineLabel(job.lastDate)}</span>
                         <div className="flex items-center space-x-1.5">
                           <button
                             type="button"

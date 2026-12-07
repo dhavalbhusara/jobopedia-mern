@@ -1,146 +1,45 @@
-import { isExpired } from '../utils/jobExpiry';
+import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { Building2, MapPin, GraduationCap, Calendar, ArrowRight, ExternalLink, Search, Filter, ArrowLeft, Briefcase, Sparkles, Share2 } from 'lucide-react';
 import JobDetailsModal from '../components/JobDetailsModal';
 import { ALL_INDIAN_STATES, ALL_QUALIFICATIONS } from '../constants/referenceData';
-import initialJobsData from '../data/initialJobs.json';
 
 export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
-  const initialPrivate = Array.isArray(initialJobsData) ? initialJobsData.filter(j => j.category === 'private') : [];
-  const [jobs, setJobs] = useState(initialPrivate);
-  const [loading, setLoading] = useState(initialPrivate.length === 0);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [stateFilter, setStateFilter] = useState('all');
   const [qualFilter, setQualFilter] = useState('all');
   const [selectedJobModal, setSelectedJobModal] = useState(null);
 
-  const samplePrivateJobs = [
-    {
-      id: 'tcs-national-qualifier-test-nqt-software-engineer-2026',
-      slug: 'tcs-national-qualifier-test-nqt-software-engineer-2026',
-      title: 'TCS National Qualifier Test (NQT) — Ninja & Digital Software Engineer',
-      department: 'Tata Consultancy Services (TCS)',
-      category: 'private',
-      sector: 'PRIVATE',
-      state: 'Gujarat',
-      qualification: 'B.Tech / BCA / MCA / B.Sc IT',
-      salary: '₹3,60,000 - ₹9,20,000 / year',
-      vacancies: 40000,
-      lastDate: '2026-11-28',
-      description: 'Pan-India hiring test for fresh engineering and computer science graduates for full stack, cloud engineering, and data science roles.',
-      applyUrl: 'https://learning.tcsionhub.in'
-    },
-    {
-      id: 'formulation-analytical-development-scientist-sun-pharma-2026',
-      slug: 'formulation-analytical-development-scientist-sun-pharma-2026',
-      title: 'Formulation & Analytical Development Scientist',
-      department: 'Sun Pharmaceutical Industries Ltd.',
-      category: 'private',
-      sector: 'PRIVATE',
-      state: 'Gujarat',
-      qualification: 'B.Pharm / M.Pharm / M.Sc Chemistry',
-      salary: '₹4,50,000 - ₹8,00,000 / year',
-      vacancies: 45,
-      lastDate: '2026-12-05',
-      description: 'Solid dosage formulation development, HPLC/GC analysis, and validation protocols at Sun Pharma R&D centre, Vadodara.',
-      applyUrl: 'https://sunpharma.com'
-    },
-    {
-      id: 'senior-cloud-systems-architect-aws-azure-wipro',
-      slug: 'senior-cloud-systems-architect-aws-azure-wipro',
-      title: 'Senior Cloud Systems Architect (AWS / Azure)',
-      department: 'Wipro Digital Technologies',
-      category: 'private',
-      sector: 'PRIVATE',
-      state: 'Maharashtra',
-      qualification: 'B.Tech / MCA',
-      salary: '₹14,00,000 - ₹22,00,000 / year',
-      vacancies: 20,
-      lastDate: '2026-12-10',
-      description: 'Design multi-region cloud infrastructures, Docker containerization, Kubernetes orchestrations, and zero-trust security postures.',
-      applyUrl: 'https://careers.wipro.com'
-    },
-    {
-      id: 'branch-credit-manager-corporate-banking-hdfc-bank',
-      slug: 'branch-credit-manager-corporate-banking-hdfc-bank',
-      title: 'Branch Credit Manager & Corporate Banking Associate',
-      department: 'HDFC Bank Ltd.',
-      category: 'private',
-      sector: 'PRIVATE',
-      state: 'Gujarat',
-      qualification: 'Graduate / MBA / CA Inter',
-      salary: '₹5,50,000 - ₹9,00,000 / year',
-      vacancies: 80,
-      lastDate: '2026-11-25',
-      description: 'SME loan underwriting, working capital facility assessment, financial statement audits, and client portfolio relationship management.',
-      applyUrl: 'https://hdfcbank.com/careers'
-    },
-    {
-      id: 'senior-full-stack-cloud-software-engineer-tcs-digital',
-      slug: 'senior-full-stack-cloud-software-engineer-tcs-digital',
-      title: 'Senior Full Stack Cloud Software Engineer',
-      department: 'Tata Consultancy Services (TCS Digital)',
-      category: 'private',
-      sector: 'PRIVATE',
-      state: 'Maharashtra',
-      qualification: 'B.Tech / MCA',
-      salary: '₹12,00,000 - ₹18,00,000 / year',
-      vacancies: 45,
-      lastDate: '2026-12-05',
-      description: 'Developing scalable React & Node.js microservices for multinational fintech clients in Pune and Mumbai.',
-      applyUrl: 'https://careers.tcs.com'
-    },
-    {
-      id: 'civil-construction-project-engineer-lnt',
-      slug: 'civil-construction-project-engineer-lnt',
-      title: 'Civil Construction Project Engineer',
-      department: 'Larsen & Toubro (L&T Construction)',
-      category: 'private',
-      sector: 'PRIVATE',
-      state: 'Gujarat',
-      qualification: 'B.E. Civil / Diploma Civil',
-      salary: '₹4,80,000 - ₹8,50,000 / year',
-      vacancies: 60,
-      lastDate: '2026-12-15',
-      description: 'High-speed rail corridor execution, metro pier casting supervision, quality inspection, and contractor billing management in Surat & Ahmedabad.',
-      applyUrl: 'https://lntecc.com'
-    }
-  ];
-
   useEffect(() => {
-    fetchJobs();
-  }, [stateFilter, qualFilter]);
-
-  const fetchJobs = () => {
-    setLoading(jobs.length === 0);
+    const controller = new AbortController();
+    const { signal } = controller;
     const params = new URLSearchParams({ category: 'private' });
     if (stateFilter !== 'all') params.set('state', stateFilter);
     if (qualFilter !== 'all') params.set('qualification', qualFilter);
+    setLoading(true);
+    setLoadError(false);
+    setJobs([]);
 
-    fetch(`/api/jobs?${params.toString()}`)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        if (data.success && Array.isArray(data.jobs) && data.jobs.length > 0) {
-          setJobs(data.jobs);
-        } else if (jobs.length === 0) {
-          setJobs(samplePrivateJobs);
-        }
-      })
-      .catch(() => {
-        fetch(`https://jobopedia-backend.onrender.com/api/jobs?${params.toString()}`)
-          .then(r => r.json())
-          .then(d => {
-            if (d.success && Array.isArray(d.jobs) && d.jobs.length > 0) setJobs(d.jobs);
-          })
-          .catch(() => {
-            if (jobs.length === 0) setJobs(samplePrivateJobs);
-          });
-      })
-      .finally(() => setLoading(false));
-  };
+    async function load() {
+      try {
+        const response = await fetch('/api/jobs?' + params.toString(), { signal });
+        if (!response.ok) throw new Error('Listings unavailable');
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.jobs)) throw new Error('Invalid listings response');
+        if (!signal.aborted) setJobs(data.jobs);
+      } catch {
+        if (!signal.aborted) setLoadError(true);
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [stateFilter, qualFilter]);
 
   const handleShareJob = (e, job) => {
     e.stopPropagation();
@@ -152,7 +51,7 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
     if (navigator.share) {
       navigator.share({
         title: job.title,
-        text: `🏢 *${job.title}*\n🏢 ${job.department || 'Corporate MNC'}\n💰 Salary: ${job.salary || 'Competitive CTC'}\n📅 Last Date: ${job.lastDate || 'Rolling Admissions'}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏢 *${job.title}*\n🏢 ${job.department || 'Corporate MNC'}\n💰 Salary: ${job.salary || 'Competitive CTC'}\n📅 Last Date: ${deadlineLabel(job.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -246,7 +145,10 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
 
       {/* Jobs Grid */}
       <div className="grid grid-cols-1 gap-4">
-        {filtered.map(job => (
+        {loading && <p role="status">Loading listings…</p>}
+        {!loading && loadError && <p role="alert">Listings are temporarily unavailable. Please refresh the page to try again.</p>}
+        {!loading && !loadError && filtered.length === 0 && <p role="status">No jobs match these filters.</p>}
+        {!loading && !loadError && filtered.map(job => (
           <div key={job.id || job._id} className="bg-white rounded-3xl p-6 border border-slate-200 hover:border-emerald-500 shadow-xs hover:shadow-md transition flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-2.5 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
@@ -280,7 +182,7 @@ export default function PrivateJobsPage({ setCurrentView, onSelectJob }) {
                 </span>
                 <span className="flex items-center space-x-1 text-slate-500">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>Apply Before: <strong>{job.lastDate || 'Rolling Admissions'}</strong></span>
+                  <span>Application deadline: <strong>{deadlineLabel(job.lastDate)}</strong></span>
                 </span>
               </div>
             </div>

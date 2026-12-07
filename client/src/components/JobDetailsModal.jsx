@@ -1,3 +1,4 @@
+import { deadlineLabel } from '../utils/jobExpiry';
 import React from 'react';
 import { 
   X, ExternalLink, Landmark, Building2, GraduationCap, 
@@ -21,7 +22,7 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
     if (navigator.share) {
       navigator.share({
         title: job.title,
-        text: `🏛️ *${job.title}*\n🏢 ${job.department || job.organization || job.company || 'Jobopedia'}\n💰 Salary: ${job.salary || 'Best in Industry'}\n📅 Last Date: ${job.lastDate || 'Closing Soon'}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${job.title}*\n🏢 ${job.department || job.organization || job.company || 'Jobopedia'}\n💰 Salary: ${job.salary || 'Best in Industry'}\n📅 Last Date: ${deadlineLabel(job.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -102,7 +103,7 @@ export default function JobDetailsModal({ job, isOpen, onClose, onStartMockTest 
             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Application Deadline</span>
               <span className="text-sm sm:text-base font-black text-rose-600 mt-0.5 block">
-                {job.lastDate || 'Closing Soon'}
+                {deadlineLabel(job.lastDate)}
               </span>
             </div>
           </div>

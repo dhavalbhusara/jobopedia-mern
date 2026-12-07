@@ -1,4 +1,4 @@
-import { isExpired } from '../utils/jobExpiry';
+import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, Landmark, Building2, GraduationCap, Calendar, 
@@ -102,7 +102,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
       `🏢 Department / Org: ${currentJob.department || currentJob.organization || currentJob.company}\n` +
       `💰 Salary / Pay Scale: ${currentJob.salary}\n` +
       `👥 Total Vacancies: ${currentJob.vacancies ? `${currentJob.vacancies} Posts` : 'Active Vacancies'}\n` +
-      `📅 Last Date to Apply: ${currentJob.lastDate || 'Closing Soon'}\n` +
+      `📅 Last Date to Apply: ${deadlineLabel(currentJob.lastDate)}\n` +
       `📍 Job Location: ${currentJob.state || 'All India'}\n\n` +
       `👉 Click here to view complete job details and apply directly:\n${shareUrl}`
     );
@@ -113,7 +113,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
     if (navigator.share) {
       navigator.share({
         title: currentJob.title,
-        text: `🏛️ *${currentJob.title}*\n🏢 ${currentJob.department}\n💰 Salary: ${currentJob.salary}\n📅 Last Date: ${currentJob.lastDate}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${currentJob.title}*\n🏢 ${currentJob.department}\n💰 Salary: ${currentJob.salary}\n📅 Last Date: ${deadlineLabel(currentJob.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {
         copyShareLink();
@@ -299,7 +299,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <span>Last Date</span>
           </div>
           <div className="text-xs sm:text-sm font-black text-rose-600">
-            {currentJob.lastDate || 'Active Now'}
+            {deadlineLabel(currentJob.lastDate)}
           </div>
         </div>
 
@@ -596,7 +596,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
           </button>
           <div className="hidden sm:block">
             <div className="text-xs font-black text-slate-900 truncate max-w-sm">{currentJob.title}</div>
-            <div className="text-[10px] text-slate-500 font-medium">Last Date: {currentJob.lastDate}</div>
+            <div className="text-[10px] text-slate-500 font-medium">Last Date: {deadlineLabel(currentJob.lastDate)}</div>
           </div>
         </div>
 

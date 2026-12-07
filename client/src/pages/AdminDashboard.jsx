@@ -1,3 +1,4 @@
+import { deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
   Lock, PlusCircle, Users, Code, CloudUpload, ArrowLeft, 
@@ -854,7 +855,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
       ? `${window.location.origin}/?job=${encodeURIComponent(jobId)}`
       : `https://jobopedia.in/?job=${encodeURIComponent(jobId)}`;
 
-    const caption = `🚨 NEW VACANCY ALERT | Jobopedia.in 🇮🇳\n\n🏛️ Post: ${job.title}\n🏢 Department: ${job.department || job.organization || 'Official Recruitment'}\n👥 Total Vacancies: ${job.vacancies || 'Open'}\n💰 Salary / Pay Scale: ${job.salary || 'Official Pay Matrix'}\n🎓 Required Qualification: ${job.qualification || 'Graduate'}\n📅 Application Last Date: ${job.lastDate || 'Closing Soon'}\n\n🔗 Apply Link & Details: Check Link in Bio or visit:\n${directUrl}\n\n👉 Tag & share with your friends looking for career openings!\n\n#Jobopedia #SarkariNaukri #GovtJobs2026 #GujaratJobs #PrivateJobs #HiringAlert #EmploymentNews #IndiaJobs #CareerSetu`;
+    const caption = `🚨 NEW VACANCY ALERT | Jobopedia.in 🇮🇳\n\n🏛️ Post: ${job.title}\n🏢 Department: ${job.department || job.organization || 'Official Recruitment'}\n👥 Total Vacancies: ${job.vacancies || 'Open'}\n💰 Salary / Pay Scale: ${job.salary || 'Official Pay Matrix'}\n🎓 Required Qualification: ${job.qualification || 'Graduate'}\n📅 Application Last Date: ${deadlineLabel(job.lastDate)}\n\n🔗 Apply Link & Details: Check Link in Bio or visit:\n${directUrl}\n\n👉 Tag & share with your friends looking for career openings!\n\n#Jobopedia #SarkariNaukri #GovtJobs2026 #GujaratJobs #PrivateJobs #HiringAlert #EmploymentNews #IndiaJobs #CareerSetu`;
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(caption);
@@ -3309,7 +3310,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
                             <span>•</span>
                             <span className="text-purple-700">🎓 {job.qualification || 'Graduate'}</span>
                             <span>•</span>
-                            <span className="text-rose-600 font-bold">📅 Till: {job.lastDate || 'Closing Soon'}</span>
+                            <span className="text-rose-600 font-bold">📅 Till: {deadlineLabel(job.lastDate)}</span>
                           </div>
                         </div>
                       </div>
@@ -4385,7 +4386,7 @@ export default function AdminDashboard({ setCurrentView, user, onLogout, openAut
                             <div className="text-[10px] text-slate-500 truncate max-w-[140px]">{job.salary}</div>
                           </td>
                           <td className="py-3 px-4">
-                            <span className="font-bold text-rose-600">{job.lastDate || 'Active'}</span>
+                            <span className="font-bold text-rose-600">{deadlineLabel(job.lastDate)}</span>
                           </td>
                           <td className="py-3 px-4">
                             {hasMcq ? (
