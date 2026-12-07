@@ -1,52 +1,43 @@
-import { isExpired } from '../utils/jobExpiry';
+import { todayIST } from '../utils/jobExpiry';
+import { buildDeadlineCalendar } from '../utils/deadlineCalendar';
 import React, { useState, useEffect } from 'react';
 import { Landmark, Sparkles, DollarSign, FileText, ExternalLink, ArrowRight, X, Share2 } from 'lucide-react';
-import initialCalendarData from '../data/initialCalendar.json';
 
 export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly-calendar' }) {
-  const [calendarData, setCalendarData] = useState(() => {
-    try {
-      const cached = localStorage.getItem('jobopedia_cached_calendar');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (parsed && parsed.weeks) return parsed;
-      }
-    } catch (e) {}
-    return initialCalendarData && initialCalendarData.weeks ? initialCalendarData : null;
-  });
-  const [selectedWeekIdx, setSelectedWeekIdx] = useState(0);
-  const [selectedDayNum, setSelectedDayNum] = useState(2);
+  const today = Number(todayIST().slice(-2));
+  const [calendarData, setCalendarData] = useState(null);
+  const [selectedWeekIdx, setSelectedWeekIdx] = useState(() => Math.floor((today - 1) / 7));
+  const [selectedDayNum, setSelectedDayNum] = useState(today);
   const [modalJob, setModalJob] = useState(null);
-  const [loading, setLoading] = useState(() => {
-    try {
-      const cached = localStorage.getItem('jobopedia_cached_calendar');
-      if (cached) return false;
-    } catch (e) {}
-    return !(initialCalendarData && initialCalendarData.weeks);
-  });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/jobs/weekly-calendar')
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.weeks) {
-          setCalendarData(data);
-          try {
-            localStorage.setItem('jobopedia_cached_calendar', JSON.stringify(data));
-          } catch (e) {}
-        }
+    const controller = new AbortController();
+    fetch('/api/jobs', { signal: controller.signal })
+      .then(res => {
+        if (!res.ok) throw new Error('Job listings are unavailable');
+        return res.json();
       })
-      .catch(err => {
-        console.warn("Calendar refresh warning:", err.message);
-        fetch('https://jobopedia-backend.onrender.com/api/jobs/weekly-calendar')
-          .then(r => r.json())
-          .then(d => {
-            if (d.success && d.weeks) setCalendarData(d);
-          })
-          .catch(() => {});
+      .then(body => {
+        const jobs = Array.isArray(body) ? body : body.jobs;
+        if (!Array.isArray(jobs)) throw new Error('Job listings are unavailable');
+        if (!controller.signal.aborted) setCalendarData(buildDeadlineCalendar(jobs));
       })
-      .finally(() => setLoading(false));
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, []);
+
+  if (!loading && !calendarData) {
+    return (
+      <section id={sectionId ?? undefined} className="mx-auto max-w-7xl px-4 py-6">
+        <h2 className="text-lg font-bold">Government application deadlines</h2>
+        <p>The deadline calendar is unavailable. <a className="underline" href="/govt">Browse government listings</a> for application details.</p>
+      </section>
+    );
+  }
 
   if (loading || !calendarData) {
     return (
@@ -60,10 +51,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
   }
 
   const activeWeek = calendarData.weeks[selectedWeekIdx] || calendarData.weeks[0];
-  const days = (activeWeek.days || []).map(day => {
-    const jobs = (day.jobs || []).filter(job => !isExpired(job));
-    return {...day, jobs, jobsCount: jobs.length};
-  });
+  const days = activeWeek.days;
   const activeDay = days.find(d => d.dayNumber === selectedDayNum) || days[0];
 
   const triggerHelpDesk = (title) => {
@@ -104,15 +92,15 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
               </span>
               <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Live Database Auto-Sync (Salary &amp; Description Included)</span>
+                <span>Closing dates from Jobopedia listings</span>
               </span>
             </div>
 
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
-              📅 Weekly Government Recruitment Calendar — {calendarData.monthName}
+              📅 Government Application Deadlines — {calendarData.monthName}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 font-medium">
-              Click on any date from 1 to 7 to view complete Job Description, Eligibility and Pay Scale (Salary).
+              Select a date to see jobs listed as closing that day. Confirm the deadline in the employer’s notice.
             </p>
           </div>
 
@@ -238,14 +226,14 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
                 <div>
                   <div className="flex items-center space-x-2">
                     <h3 className="text-sm sm:text-base font-black text-white">
-                      Govt Vacancies on this Date ({activeDay.dateStr})
+                      Applications listed to close on {activeDay.dateStr}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                      {activeDay.jobsCount} Jobs Active
+                      {activeDay.jobsCount} listed
                     </span>
                   </div>
                   <p className="text-xs text-slate-300">
-                    Official job responsibilities, eligibility criteria and exact salary details are listed below.
+                    Check the official notice for final eligibility, pay and application instructions.
                   </p>
                 </div>
               </div>
@@ -263,7 +251,7 @@ export default function WeeklyGovtJobCalendar({ onSelectJob, sectionId = 'weekly
 
             {activeDay.jobsCount === 0 ? (
               <div className="py-6 text-center text-xs text-slate-300">
-                No application deadline on this date. Click other dates of the week to explore active government recruitment openings.
+                No open government listing in this calendar has a closing date on this day.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
