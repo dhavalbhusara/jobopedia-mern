@@ -24,7 +24,7 @@ export default function Footer({ setCurrentView }) {
           
           <div className="space-y-3">
             <div className="flex items-center space-x-2">
-              <img src="/images/jobopedia-icon.png" alt="" width="32" height="32" loading="lazy" decoding="async" className="w-8 h-8 rounded-lg" onError={(e) => { e.target.src = '/images/careersetu-icon.png'; }} />
+              <img src="/images/jobopedia-ui-logo.webp" alt="" width="32" height="32" loading="lazy" decoding="async" className="w-8 h-8 rounded-lg" onError={(e) => { e.target.src = '/images/careersetu-icon.png'; }} />
               <span className="text-xl font-black text-white">
                 Job<span className="text-[#F58220]">opedia</span>
               </span>

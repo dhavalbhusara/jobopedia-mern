@@ -113,7 +113,7 @@ export default function Navbar({
               className="flex items-center gap-1.5 sm:gap-2.5 group min-w-0 shrink cursor-pointer"
             >
               <img 
-                src="/images/jobopedia-icon.png" 
+                src="/images/jobopedia-ui-logo.webp"
                 alt=""
                 width="40"
                 height="40"

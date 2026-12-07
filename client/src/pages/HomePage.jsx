@@ -110,7 +110,7 @@ export default function HomePage({ openResumeModal, openAuthModal, user, setCurr
         {/* Background Indian Youth Aspirants Image */}
         <div 
           className="absolute inset-0 bg-cover bg-center sm:bg-right bg-no-repeat z-0 transition-all duration-700 transform scale-100 opacity-40 mix-blend-luminosity" 
-          style={{ backgroundImage: `url('/images/hero-professionals.jpg')` }}
+          style={{ backgroundImage: `url('/images/hero-professionals-optimized.webp')` }}
         ></div>
 
         {/* Gradient Overlays for High Contrast Readability */}

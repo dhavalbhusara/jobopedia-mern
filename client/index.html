@@ -16,7 +16,20 @@
       }
     </script>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/images/jobopedia-icon.png" />
+    <link rel="icon" type="image/webp" href="/images/jobopedia-ui-logo.webp" />
+    <script>
+      if (location.pathname === '/') {
+        const query = new URLSearchParams(location.search);
+        if (!query.has('job') && !query.has('jobId') && !query.has('view')) {
+          const heroPreload = document.createElement('link');
+          heroPreload.rel = 'preload';
+          heroPreload.as = 'image';
+          heroPreload.href = '/images/hero-professionals-optimized.webp';
+          heroPreload.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(heroPreload);
+        }
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jobopedia — National Govt &amp; Corporate Career Hub</title>
     <meta name="description" content="Jobopedia is India's premier career portal offering latest Government jobs, corporate vacancies, internships, free ATS resume builder, and mock tests." />
