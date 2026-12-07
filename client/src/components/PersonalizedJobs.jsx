@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import JobDetailsModal from './JobDetailsModal';
 import { ALL_INDIAN_STATES, ALL_QUALIFICATIONS, ALL_PRIVATE_SECTORS } from '../constants/referenceData';
-import initialJobsData from '../data/initialJobs.json';
 
 const JOBS_BATCH_SIZE = 24;
 
@@ -20,18 +19,10 @@ export default function PersonalizedJobs({
   onSelectJob,
   onClearFilters 
 }) {
-  // Stale-While-Revalidate: Instant 0ms render from pre-bundled snapshot (168 jobs) or localStorage
-  const [allJobs, setAllJobs] = useState(() => {
-    try {
-      const cached = localStorage.getItem('jobopedia_cached_jobs');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return Array.isArray(initialJobsData) && initialJobsData.length > 0 ? initialJobsData : [];
-  });
-  const [loading, setLoading] = useState(allJobs.length === 0);
+  const [allJobs, setAllJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [category, setCategory] = useState(externalCategory || 'all');
   const [selectedSector, setSelectedSector] = useState(externalSector || null);
 
@@ -71,48 +62,30 @@ export default function PersonalizedJobs({
     }
   }, [externalCategory]);
 
-  // Background Auto-sync: Update master catalog from API without blocking UI
   useEffect(() => {
-    fetchLatestJobs();
-  }, []);
-
-  const fetchLatestJobs = () => {
-    fetch('/api/jobs')
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        const loaded = (data.success && Array.isArray(data.jobs)) ? data.jobs : (Array.isArray(data) ? data : null);
-        if (loaded && loaded.length > 0) {
-          setAllJobs(loaded);
-          try {
-            localStorage.setItem('jobopedia_cached_jobs', JSON.stringify(loaded));
-          } catch (e) {}
+    const controller = new AbortController();
+    async function load() {
+      setLoading(true);
+      setLoadError(false);
+      try {
+        const r = await fetch('/api/jobs', { signal: controller.signal });
+        if (!r.ok) throw new Error('Listings unavailable');
+        const data = await r.json();
+        const jobs = Array.isArray(data) ? data : data.jobs;
+        if (!Array.isArray(jobs)) throw new Error('Listings unavailable');
+        if (!controller.signal.aborted) setAllJobs(jobs);
+      } catch {
+        if (!controller.signal.aborted) {
+          setAllJobs([]);
+          setLoadError(true);
         }
-      })
-      .catch(err => {
-        console.warn("Proxy jobs fetch notice, attempting direct Render:", err.message);
-        return fetch('https://jobopedia-backend.onrender.com/api/jobs')
-          .then(r => {
-            if (!r.ok) throw new Error(`Render HTTP ${r.status}`);
-            return r.json();
-          })
-          .then(d => {
-            const lj = (d.success && Array.isArray(d.jobs)) ? d.jobs : (Array.isArray(d) ? d : null);
-            if (lj && lj.length > 0) {
-              setAllJobs(lj);
-              try {
-                localStorage.setItem('jobopedia_cached_jobs', JSON.stringify(lj));
-              } catch (e) {}
-            }
-          })
-          .catch(e => {
-            console.warn("Direct Render fetch notice, using verified offline snapshot:", e.message);
-          });
-      })
-      .finally(() => setLoading(false));
-  };
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [loadAttempt]);
 
   const handleShareJob = (e, job) => {
     e.stopPropagation();
@@ -228,7 +201,7 @@ export default function PersonalizedJobs({
                   {ALL_PRIVATE_SECTORS.find(s => s.id === selectedSector || s.name.toLowerCase().includes(selectedSector.toLowerCase()))?.name || selectedSector}
                 </strong>
                 <span className="ml-2 text-xs font-bold text-emerald-800 bg-emerald-100/90 px-2 py-0.5 rounded-full">
-                  {filteredJobs.length} {filteredJobs.length === 1 ? 'Job Found' : 'Jobs Found'}
+                  {loading ? 'Loading listings' : loadError ? 'Listings unavailable' : filteredJobs.length + (filteredJobs.length === 1 ? ' job found' : ' jobs found')}
                 </span>
               </div>
             </div>
@@ -313,7 +286,12 @@ export default function PersonalizedJobs({
       {/* Jobs Grid */}
       {loading ? (
         <div className="py-12 text-center text-xs font-bold text-slate-500">
-          Loading matching opportunities from verified databases...
+          Loading current listings...
+        </div>
+      ) : loadError ? (
+        <div role="status" className="rounded-2xl border bg-white p-6 text-center text-sm text-slate-800">
+          <p>Live listings are temporarily unavailable.</p>
+          <button type="button" onClick={() => setLoadAttempt(n => n + 1)} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 font-bold text-white">Try again</button>
         </div>
       ) : filteredJobs.length === 0 ? (
         <div className="bg-white rounded-3xl p-10 border border-slate-200 text-center space-y-2">
