@@ -82,7 +82,7 @@ app.get('/api/health', (req, res) => {
 // Google AdSense ads.txt snippet
 app.get('/ads.txt', (req, res) => {
   res.type('text/plain');
-  res.send('google.com, pub-2309467781992974, DIRECT, f08c47fec0942fa0\n');
+  res.send('google.com, pub-8981677597799285, DIRECT, f08c47fec0942fa0\n');
 });
 
 // API Routes
