@@ -209,7 +209,8 @@ export default function PrivacyPolicyPage({ setCurrentView }) {
 
           {/* Detailed Cookie Inventory Table */}
           <div className="space-y-2">
-            <h3 className="font-bold text-slate-900 text-sm">7.3 Exhaustive Cookie &amp; Storage Inventory</h3>
+            <p><strong>Optional Google Analytics:</strong> If you allow Performance Analytics, Google Analytics measures visits to public pages and the traffic source, including supported campaign tags. It may store <code>_ga</code> and <code>_ga_*</code> cookies. Advertising features are disabled for this measurement. You can withdraw consent through Cookie Preferences at any time. <a className="underline" href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">How Google uses information from sites that use its services</a>.</p>
+              <h3 className="font-bold text-slate-900 text-sm">7.3 Cookie &amp; Storage Inventory</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
                 <thead className="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] tracking-wider">

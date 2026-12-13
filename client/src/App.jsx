@@ -6,6 +6,7 @@ import AuthModal from './components/AuthModal';
 import JobDetailsModal from './components/JobDetailsModal';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
+import { watchAnalytics, syncAnalytics } from './utils/socialAnalytics';
 
 // ⚡ Resilient React.lazy Code-Splitting with automatic deployment update recovery
 function safeLazy(importFn) {
@@ -279,6 +280,9 @@ export default function App() {
     // Pre-warm / wake-up Render backend immediately on page load
     fetch('https://jobopedia-backend.onrender.com/api/health').catch(() => {});
   }, []);
+
+  useEffect(watchAnalytics, []);
+  useEffect(syncAnalytics, [currentView, selectedJob]);
 
   // Traffic measurement is optional. The server sees the request IP; no external IP lookup.
   useEffect(() => {

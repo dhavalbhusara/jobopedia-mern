@@ -15,7 +15,8 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
       const consent = localStorage.getItem('jobopedia_cookie_consent');
       let saved;
       try { saved = JSON.parse(consent); } catch {}
-      if (saved?.version !== 2) {
+      if (saved?.version !== 2 || (saved.analytics === true && saved.ga4 !== true)) {
+        setPreferences({ essential: true, advertising: saved?.version === 2 && saved.advertising === true, analytics: false });
         // Show after 1 second for a smooth non-intrusive appearance
         const timer = setTimeout(() => setIsVisible(true), 1200);
         return () => clearTimeout(timer);
@@ -31,7 +32,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
       setPreferences({
         essential: true,
         advertising: saved?.version === 2 && saved.advertising === true,
-        analytics: saved?.version === 2 && saved.analytics === true
+        analytics: saved?.version === 2 && saved.analytics === true && saved.ga4 === true
       });
       setShowDetails(true);
       setIsVisible(true);
@@ -48,6 +49,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
         essential: true,
         advertising: true,
         analytics: true,
+        ga4: true,
         timestamp: new Date().toISOString()
       }));
       window.dispatchEvent(new Event('jobopedia_cookie_consent_updated'));
@@ -63,6 +65,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
         essential: true,
         advertising: false,
         analytics: false,
+        ga4: false,
         timestamp: new Date().toISOString()
       }));
       window.dispatchEvent(new Event('jobopedia_cookie_consent_updated'));
@@ -78,6 +81,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
         essential: true,
         advertising: preferences.advertising,
         analytics: preferences.analytics,
+        ga4: preferences.analytics,
         timestamp: new Date().toISOString()
       }));
       window.dispatchEvent(new Event('jobopedia_cookie_consent_updated'));
@@ -204,7 +208,7 @@ export default function CookieConsent({ onOpenPrivacyPolicy }) {
                   </label>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Allow site traffic measurement using your IP address, page and device type.
+                  Allow Jobopedia and Google Analytics to measure page visits and which sites or social links bring visitors. You can change this choice any time.
                 </p>
               </div>
 
