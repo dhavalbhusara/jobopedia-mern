@@ -1,4 +1,4 @@
-import { applicationLink, employerLink } from '../utils/employerLinks';
+import { applicationLink, employerLink, isGeneralCareersLink } from '../utils/employerLinks';
 import { isExpired, deadlineLabel } from '../utils/jobExpiry';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -246,7 +246,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
               className="px-4 py-3.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center space-x-2 border border-white/15 cursor-pointer"
             >
               <FileText className="w-4 h-4 text-amber-300" />
-              <span>View recruitment notice</span>
+              <span>{isGeneralCareersLink(noticeLink) ? 'Open employer careers' : 'View recruitment notice'}</span>
             </a>
           )}
 

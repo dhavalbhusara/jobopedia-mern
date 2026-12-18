@@ -6,19 +6,23 @@ const {router,schema,sitemap}=require('./searchPages');
 const j={_id:'123456789012345678901234',slug:'engineer',category:'private',title:'Engineer & Analyst',department:'Example',
   state:'Gujarat',description:'Example </script> & details',applyUrl:'https://example.org/apply',lastDate:'2099-01-01',
   verifiedPosting:{approved:true,datePosted:'2026-01-01',region:'Gujarat'}};
+const held={...j,_id:'6af877451c18349dfd694340',slug:'held-test'};
 const old={...j,_id:'223456789012345678901234',lastDate:'2000-01-01'};
 test('publication evidence and expiry',()=>{
   assert.equal(schema(j).jobLocation.address.addressCountry,'IN');
-  for(const change of [{verifiedPosting:null},{lastDate:'2026-02-31'},{applyUrl:'https://jobopedia.in'},old])
+  for(const change of [{verifiedPosting:null},{lastDate:'2026-02-31'},{applyUrl:'https://jobopedia.in'},{applyUrl:'https://example.org/careers'},old])
     assert.equal(schema({...j,...change}),null);
-  const xml=sitemap([j,j,old]);
+  assert.equal(schema(held),null);
+  assert.equal(schema({...j,reviewHold:true}),null);
+  const xml=sitemap([j,j,old,held]);
+  assert.ok(!xml.includes(held._id));
   assert.equal(xml.split(j._id).length,2);
   assert.ok(!xml.includes(old._id)&&!xml.includes('?view'));
 });
 test('preview public pages without starting production services',async t=>{
   const shell=fs.readFileSync(process.env.SEO_TEMPLATE || require('path').join(__dirname,'../../client/index.html'),'utf8');
-  const model={find:()=>({sort(){return this},lean:()=>[j,old]}),
-    findOne:q=>({lean:()=>[j,old].find(x=>q._id===x._id||q.slug===x.slug)})};
+  const model={find:()=>({sort(){return this},lean:()=>[j,old,held]}),
+    findOne:q=>({lean:()=>[j,old,held].find(x=>q._id===x._id||q.slug===x.slug)})};
   const app=express().use(router(model,async()=>shell));
   const server=app.listen(0,'127.0.0.1');t.after(()=>server.close());
   await new Promise(resolve=>server.once('listening',resolve));
@@ -31,11 +35,16 @@ test('preview public pages without starting production services',async t=>{
   assert.equal(json['@type'],'JobPosting');
   assert.equal((await get('/job/'+old._id)).status,410);
   assert.equal((await get('/job/missing')).status,404);
+  const holdResponse=await get('/job/'+held._id);
+  assert.equal(holdResponse.status,404);
+  assert.equal(holdResponse.headers.get('x-robots-tag'),'noindex');
+  assert.equal((await get('/job/held-test')).status,404);
   assert.equal((await get('/job/engineer')).status,308);
   assert.equal((await get('/legacy?view=govt-jobs')).headers.get('location'),'https://jobopedia.in/govt');
   const list=await (await get('/section/private')).text();
-  assert.ok(list.includes('/job/'+j._id)&&!list.includes(old._id)&&!list.includes('JobPosting'));
+  assert.ok(list.includes('/job/'+j._id)&&!list.includes(old._id)&&!list.includes(held._id)&&!list.includes('JobPosting'));
   assert.match((await get('/sitemap.xml')).headers.get('content-type'),/xml/);
+  assert.match(await (await get('/section/about')).text(),/How to verify a private-sector job/);
 });
 
 test('reviewed employer and role override display labels, withdrawal removes markup',()=>{

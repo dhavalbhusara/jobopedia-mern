@@ -11,11 +11,20 @@ export function employerLink(value) {
   }
 }
 
+export function isGeneralCareersLink(value) {
+  try {
+    const u = new URL(value);
+    if (u.search || u.hash) return false;
+    const p = u.pathname.replace(/\/+$/, '').toLowerCase();
+    return /^(?:\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:careers?|jobs?|vacancies|recruitment|joblist|recruitmentlogin|index\.html?))?$/.test(p);
+  } catch { return false; }
+}
+
 export function applicationLink(value) {
   if (typeof value === 'string') {
     const email = /^mailto:([a-z0-9._+\-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:\?[^\r\n]*)?$/i.exec(value.trim());
     if (email) return { href: 'mailto:' + email[1], label: 'Apply by email' };
   }
   const href = employerLink(value);
-  return href ? { href, label: 'Open employer application link' } : null;
+  return href ? { href, label: isGeneralCareersLink(href) ? 'Search employer careers (not a direct application)' : 'Open employer application link' } : null;
 }

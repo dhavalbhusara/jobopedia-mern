@@ -1,6 +1,7 @@
 // Public search pages. Never call the list API here: it can trigger a cleanup.
 const express = require('express');
 const Job = require('../models/Job');
+const { isPublicListing } = require('../utils/publicListingReview');
 const origin = 'https://jobopedia.in';
 const pages = {
   govt: ['Government jobs in India', 'govt'],
@@ -12,7 +13,7 @@ const pages = {
   'privacy-policy': ['Privacy policy']
 };
 const publicContent = {
-  about: '<h2>How Jobopedia presents vacancies</h2><p>Jobopedia is an independent job information site covering government vacancies, private sector roles and internships in India. Listings summarize available information and link to the application source when available. The recruiting organization is responsible for applications and selection.</p><h2>How to check a job posting before you apply</h2><ol><li>Find the advertisement number, post code and any corrigendum on the recruiting body’s website. Each role may have a different deadline.</li><li>Check the cutoff time and time zone, including separate registration, payment and upload deadlines.</li><li>Confirm the employer links to the application domain before uploading documents or sending a fee.</li><li>Keep the final acknowledgement and application number.</li></ol><p>If the notice and listing differ, follow the employer notice. Use our <a href="/contact">contact page</a> to report an expired link, incorrect deadline or suspicious recruitment offer.</p>',
+  about: '<h2>How Jobopedia presents vacancies</h2><p>Jobopedia is an independent job information site covering government vacancies, private sector roles and internships in India. Listings summarize available information and link to the application source when available. The recruiting organization is responsible for applications and selection.</p><h2>How to check a job posting before you apply</h2><ol><li>Find the advertisement number, post code and any corrigendum on the recruiting body’s website. Each role may have a different deadline.</li><li>Check the cutoff time and time zone, including separate registration, payment and upload deadlines.</li><li>Confirm the employer links to the application domain before uploading documents or sending a fee.</li><li>Keep the final acknowledgement and application number.</li></ol><p>If the notice and listing differ, follow the employer notice. Use our <a href="/contact">contact page</a> to report an expired link, incorrect deadline or suspicious recruitment offer.</p><h2>How to verify a private-sector job</h2><p>Search the employer&#39;s careers website for the title, city and any requisition ID. A general careers homepage does not establish that a specific job is open. If you cannot find the exact role, treat its vacancy count, deadline and salary as unconfirmed.</p><p>Use the application link or recruiting email published by the employer. Do not pay a recruiter for an interview or send an OTP, financial details or identity scans to get shortlisted.</p>',
   contact: '<h2>Report a correction or contact Jobopedia</h2><p>Email <a href="mailto:jobopedia.careers@gmail.com">jobopedia.careers@gmail.com</a>. Include the Jobopedia listing URL, the detail that needs correction and a link to the employer notice if available. For a broken application link, tell us where the link takes you.</p><p>For application status, exam dates or selection results, contact the recruiting organization. Avoid sending passwords, identity documents, or payment information when reporting an issue.</p>',
   'privacy-policy': '<h2>Information used on Jobopedia</h2><p>Browsing job listings is available without creating an account. Account, resume and contact features use the information you enter to provide those services. The website uses browser storage and cookies for features such as sign-in and preferences. Jobopedia starts its optional traffic measurement only when you allow Analytics, and loads its Google advertising tag only when you allow Advertising. You can change either choice through Cookie Preferences.</p><h2 id="cookie-policy-section">Advertising and cookie settings</h2><p>See <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from partner sites</a>. Manage Google ad personalization through <a href="https://myadcenter.google.com/">My Ad Center</a>. For privacy questions, email <a href="mailto:jobopedia.careers@gmail.com">jobopedia.careers@gmail.com</a>. The full privacy policy and site controls are available when the page finishes loading.</p>',
   preparation: '<h2>Build a study plan from the notification</h2><ol><li>Download the recruiting body’s notice and mark the exam stages, sections, duration and any negative marking.</li><li>Take a short practice test across the listed sections. Record whether each mistake came from a knowledge gap, a calculation error or time pressure.</li><li>Study one weak topic at a time, then repeat a mixed timed set. Track accuracy and unanswered questions between attempts.</li></ol><p>Use Jobopedia’s <a href="/mock-tests">mock tests</a> for practice and confirm the current syllabus in the recruiting body’s official notice.</p>',
@@ -30,13 +31,21 @@ function applyLink(j) {
   } catch {}
   return '';
 }
+function isGeneralCareersLink(value) {
+  try {
+    const u = new URL(value);
+    if (u.search || u.hash) return false;
+    const p = u.pathname.replace(/\/+$/, '').toLowerCase();
+    return /^(?:\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:careers?|jobs?|vacancies|recruitment|joblist|recruitmentlogin|index\.html?))?$/.test(p);
+  } catch { return false; }
+}
 // Only emit markup after an editor verifies the original posting, employer,
 // physical location and deadline. Import timestamps are not publication dates.
 function schema(j) {
   const v = j.verifiedPosting;
-  if (!v?.approved || !validDay(v.datePosted) || v.datePosted > today() ||
+  if (!isPublicListing(j) || !v?.approved || !validDay(v.datePosted) || v.datePosted > today() ||
       !validDay(j.lastDate) || expired(j) || !v.region || !j.department ||
-      !j.description || !j.title || !applyLink(j)) return null;
+      !j.description || !j.title || !applyLink(j) || isGeneralCareersLink(applyLink(j))) return null;
   return {'@context':'https://schema.org','@type':'JobPosting',title:v.role || j.title,
     description:'<p>'+esc(j.description)+'</p>',datePosted:v.datePosted,
     validThrough:j.lastDate+'T23:59:59+05:30',url:origin+path(j),
@@ -57,7 +66,7 @@ function autoApprovePosting(job, confirmed) {
   return schema({...job, verifiedPosting:posting}) ? posting : null;
 }
 function sitemap(jobs) {
-  const urls=['/',...Object.keys(pages).map(k=>'/'+k),...jobs.filter(j=>!expired(j)).map(path)];
+  const urls=['/',...Object.keys(pages).map(k=>'/'+k),...jobs.filter(j=>isPublicListing(j)&&!expired(j)).map(path)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
     [...new Set(urls)].map(p=>'<url><loc>'+esc(origin+p)+'</loc></url>').join('\n')+'\n</urlset>';
 }
@@ -123,7 +132,7 @@ function router(model=Job, shell=template) {
       ({about:'Learn about Jobopedia and its career resources.',contact:'Get in touch with the Jobopedia team.',
         preparation:'Explore exam subjects and preparation guides.', 'mock-tests':'Practise timed questions for recruitment exams.',
         'privacy-policy':'Read how Jobopedia handles personal information and cookies.'})[k];
-    const list=category?(await model.find({category,reviewHold:{$ne:true}},'title department lastDate').sort({createdAt:-1}).lean()).filter(j=>!expired(j)):[];
+    const list=category?(await model.find({category,reviewHold:{$ne:true}},'title department lastDate').sort({createdAt:-1}).lean()).filter(j=>isPublicListing(j)&&!expired(j)):[];
     const links=list.map(j=>'<li><a href="'+path(j)+'">'+esc(j.title)+' — '+esc(j.department)+'</a></li>').join('');
     res.send(render(await shell(),'/'+k,title,title+'. '+intro,'<p>'+intro+'</p>'+(category ? (links ? '<ul>'+links+'</ul>' : '<p>No open listings are available in this category.</p>') : publicContent[k])));
   }));
@@ -131,7 +140,7 @@ function router(model=Job, shell=template) {
     const id=req.params.id;
     const filter=/^[a-f\d]{24}$/i.test(id)?{_id:id}:{slug:id};
     const j=await model.findOne(filter,'title department state qualification description lastDate applyUrl category verifiedPosting eligibility selectionProcess notificationUrl vacancies ageLimit reviewHold').lean();
-    if (!j || j.reviewHold) return gone(res,404);
+    if (!isPublicListing(j)) return gone(res,404);
     if (expired(j)) return gone(res,410);
     if (id!==String(j._id)) return res.redirect(308,origin+path(j));
     const data=schema(j), webApply=applyLink(j);
@@ -147,11 +156,13 @@ function router(model=Job, shell=template) {
     const facts = '<dl>'+fields.map(([label,value]) =>
       '<dt><strong>'+esc(label)+'</strong></dt><dd>'+esc(value)+'</dd>').join('')+'</dl>';
     const notice = applyLink({applyUrl:j.notificationUrl});
+    const generalApply=isGeneralCareersLink(apply);
+    const generalNotice=isGeneralCareersLink(notice);
     const body='<h2>Role overview</h2><p>'+esc(j.description)+'</p><h2>Eligibility and selection</h2>'+facts+
       '<h2>How to apply</h2><p>Check the application deadline, required documents and eligibility in the recruiting organization’s notice before submitting.</p>'+
-      (notice ? '<p><a href="'+esc(notice)+'">Recruitment notice</a></p>' : '')+
+      (notice && notice!==apply ? '<p><a href="'+esc(notice)+'">'+(generalNotice?'Employer careers':'Recruitment notice')+'</a></p>' : '')+
       (data?'<p>'+esc([data.title,data.hiringOrganization.name,data.datePosted,j.verifiedPosting.city,j.verifiedPosting.region].filter(Boolean).join(' · '))+'</p>':'')+
-      (apply?'<p><a href="'+esc(apply)+'">'+(emailMatch?'Apply by email':'Application details')+'</a></p>':'')+
+      (apply?'<p><a href="'+esc(apply)+'">'+(emailMatch?'Apply by email':generalApply?'Search employer careers (not a direct application)':'Application details')+'</a></p>':'')+
       '<a href="/'+section+'">'+esc(pages[section][0])+'</a>';
     res.send(render(await shell(),path(j),j.title+' — '+j.department,
       [j.title,j.department,detail,j.description].join('. '),body,data));

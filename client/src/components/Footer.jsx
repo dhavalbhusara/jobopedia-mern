@@ -70,10 +70,10 @@ export default function Footer({ setCurrentView }) {
           <div className="space-y-2">
             <h4 className="font-black text-white text-sm">Organization</h4>
             <ul className="space-y-1.5 text-slate-400">
-              <li><button onClick={() => navigateTo('about')} className="hover:text-white transition cursor-pointer">About Jobopedia</button></li>
+              <li><a href="/about" className="hover:text-white transition">About Jobopedia</a></li>
               <li><button onClick={() => navigateTo('privacy-policy')} className="hover:text-amber-400 font-semibold transition cursor-pointer">Privacy Policy</button></li>
               <li><button onClick={() => navigateTo('privacy-policy', 'cookie-policy-section')} className="hover:text-amber-300 font-semibold transition cursor-pointer">🍪 Cookie Policy</button></li>
-              <li><button onClick={() => navigateTo('contact')} className="hover:text-white transition cursor-pointer">Contact Support Desk</button></li>
+              <li><a href="/contact" className="hover:text-white transition">Report a listing error</a></li>
               <li><a href="/govt" className="hover:text-white transition">Government jobs</a></li>
               <li><a href="/private" className="hover:text-white transition">Private jobs</a></li>
             </ul>
@@ -108,7 +108,7 @@ export default function Footer({ setCurrentView }) {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-slate-500 text-[11px] gap-3">
           <div>
-            © 2026 Jobopedia India. All rights reserved. Connecting Youth with Verified Careers.
+            © 2026 Jobopedia India. All rights reserved.
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <button onClick={() => navigateTo('privacy-policy')} className="text-amber-400 hover:text-white font-semibold cursor-pointer">Privacy Policy</button>

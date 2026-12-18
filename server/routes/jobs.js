@@ -9,15 +9,7 @@ const { requireAdmin } = require('../middleware/auth');
 const { isExpired, todayIST } = require('../utils/jobExpiry');
 const { buildDeadlineCalendar } = require('../utils/deadlineCalendar');
 const { matchesJobState } = require('../utils/jobLocation');
-const ORGANIZED_JOBS = require('../data/organizedJobs');
-
-// Fallback Seed Jobs in case DB is newly starting or offline
-const FALLBACK_JOBS = ORGANIZED_JOBS.map((j, idx) => ({
-  ...j,
-  _id: j.slug || String(idx + 1),
-  id: j.slug || String(idx + 1)
-}));
-
+const { isPublicListing } = require('../utils/publicListingReview');
 // Top 10 High-Demand Private & Corporate Sector Keywords for Smart Matching
 const PRIVATE_SECTOR_KEYWORDS = {
   it: ['it', 'software', 'developer', 'coding', 'tech', 'tcs', 'infosys', 'wipro', 'react', 'node', 'cloud', 'computer', 'bca', 'mca', 'b.tech', 'programmer', 'full stack', 'frontend', 'backend', 'data', 'cybersecurity'],
@@ -75,7 +67,7 @@ router.get('/', async (req, res) => {
     const todayStr = todayIST();
 
     let filtered = jobs.filter(job => {
-      if (isExpired(job, todayStr)) return false;
+      if (!isPublicListing(job) || isExpired(job, todayStr)) return false;
 
       // Category filter
       if (category && category !== 'all' && job.category !== category) {
@@ -138,9 +130,8 @@ router.get('/sector-stats', async (req, res) => {
     let jobs = [];
     try {
       jobs = await Job.find({reviewHold:{$ne:true}}).lean();
-    } catch (e) {}
-    if (!jobs || jobs.length === 0) {
-      jobs = FALLBACK_JOBS;
+    } catch {
+      return res.status(503).json({success:false,error:'Live job counts are temporarily unavailable.'});
     }
 
     const privateSectorStats = {};
@@ -162,7 +153,7 @@ router.get('/sector-stats', async (req, res) => {
     };
 
     const today = todayIST();
-    jobs.filter(job => !isExpired(job, today)).forEach(job => {
+    jobs.filter(job => isPublicListing(job) && !isExpired(job, today)).forEach(job => {
       const isGovt = job.category === 'govt' || job.sector === 'GOVERNMENT';
       const isPrivate = !isGovt;
       const v = Number(job.vacancies) || 1;
@@ -256,7 +247,7 @@ router.get('/weekly-calendar', async (_req, res) => {
   }
 });
 
-// GET /api/jobs/:id (Direct deep-link: fetch single job by MongoDB _id, slug, or fallback)
+// GET /api/jobs/:id (Direct deep-link: fetch single job by MongoDB _id or slug)
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -283,16 +274,7 @@ router.get('/:id', async (req, res) => {
       }).lean();
     }
 
-    if (job?.reviewHold) return res.status(404).set("Cache-Control","no-store").json({success:false,error:"Job not found"});
-
-    // 4. Try finding in FALLBACK_JOBS
-    if (!job) {
-      job = FALLBACK_JOBS.find(j => 
-        String(j._id || j.id) === String(id) ||
-        j.slug === id ||
-        (j.title && j.title.toLowerCase().includes(id.toLowerCase().replace(/-/g, ' ')))
-      );
-    }
+    if (job && !isPublicListing(job)) return res.status(404).set("Cache-Control","no-store").json({success:false,error:"Job not found"});
 
     if (!job) {
       return res.status(404).json({ success: false, error: "Job not found" });

@@ -66,6 +66,12 @@ export default function AboutPage({ setCurrentView }) {
           <p><a className="font-bold text-blue-700 underline" href="/govt">Browse government jobs</a> or <a className="font-bold text-blue-700 underline" href="/private">browse private jobs</a>.</p>
         </section>
 
+        <section className="space-y-3 border-t border-slate-100 pt-5" aria-labelledby="private-job-check">
+          <h2 id="private-job-check" className="text-lg font-black text-slate-900">How to verify a private-sector job</h2>
+          <p>Search the employer's careers website for the title, city and any requisition ID. A general careers homepage does not establish that a specific job is open. If you cannot find the exact role, treat its vacancy count, deadline and salary as unconfirmed.</p>
+          <p>Use the application link or recruiting email published by the employer. Do not pay a recruiter for an interview or send an OTP, financial details or identity scans to get shortlisted. If a Jobopedia listing differs from the employer notice, report it through our <a className="font-bold text-blue-700 underline" href="/contact">corrections desk</a>.</p>
+        </section>
+
         <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="font-bold text-slate-900">Publisher contact</div>
