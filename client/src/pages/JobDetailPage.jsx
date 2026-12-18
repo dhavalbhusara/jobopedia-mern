@@ -83,6 +83,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
 
   const isGovt = currentJob.category === 'govt' || currentJob.sector === 'GOVERNMENT';
   const isInternship = currentJob.category === 'internship';
+  const applicationDeadline = deadlineLabel(currentJob.lastDate) + (currentJob.deadlineTimeIST ? ' at ' + currentJob.deadlineTimeIST + ' IST' : '');
   const applyAction = applicationLink(currentJob.applyUrl);
   const applyLink = applyAction?.href;
   const noticeLink = employerLink(currentJob.notificationUrl);
@@ -107,7 +108,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
       `🏢 Department / Org: ${currentJob.department || currentJob.organization || currentJob.company}\n` +
       `💰 Salary / Pay Scale: ${currentJob.salary}\n` +
       `👥 Total Vacancies: ${currentJob.vacancies ? `${currentJob.vacancies} Posts` : 'Active Vacancies'}\n` +
-      `📅 Last Date to Apply: ${deadlineLabel(currentJob.lastDate)}\n` +
+      `📅 Last Date to Apply: ${applicationDeadline}\n` +
       `📍 Job Location: ${currentJob.state || 'All India'}\n\n` +
       `👉 Click here to view complete job details and apply directly:\n${shareUrl}`
     );
@@ -118,7 +119,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
     if (navigator.share) {
       navigator.share({
         title: currentJob.title,
-        text: `🏛️ *${currentJob.title}*\n🏢 ${currentJob.department}\n💰 Salary: ${currentJob.salary}\n📅 Last Date: ${deadlineLabel(currentJob.lastDate)}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${currentJob.title}*\n🏢 ${currentJob.department}\n💰 Salary: ${currentJob.salary}\n📅 Last Date: ${applicationDeadline}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {
         copyShareLink();
@@ -274,6 +275,15 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
 
       </div>
 
+      {currentJob.correctionLinks?.length > 0 && (
+        <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+          <h2 className="font-bold">Official corrections</h2>
+          <ul className="mt-2 space-y-1">
+            {currentJob.correctionLinks.map(link => <li key={link.url}><a className="underline" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}
+          </ul>
+        </section>
+      )}
+
       {/* Key Highlights Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         
@@ -306,7 +316,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             <span>Last Date</span>
           </div>
           <div className="text-xs sm:text-sm font-black text-rose-600">
-            {deadlineLabel(currentJob.lastDate)}
+            {applicationDeadline}
           </div>
         </div>
 
@@ -605,7 +615,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
           </button>
           <div className="hidden sm:block">
             <div className="text-xs font-black text-slate-900 truncate max-w-sm">{currentJob.title}</div>
-            <div className="text-[10px] text-slate-500 font-medium">Last Date: {deadlineLabel(currentJob.lastDate)}</div>
+            <div className="text-[10px] text-slate-500 font-medium">Last Date: {applicationDeadline}</div>
           </div>
         </div>
 

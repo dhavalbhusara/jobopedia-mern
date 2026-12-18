@@ -1,4 +1,4 @@
-const { todayIST } = require('./jobExpiry');
+const { todayIST, isExpired } = require('./jobExpiry');
 
 const iso = /^\d{4}-\d{2}-\d{2}$/;
 const weekdays = new Intl.DateTimeFormat('en-IN', { weekday: 'short', timeZone: 'UTC' });
@@ -11,7 +11,7 @@ function buildDeadlineCalendar(jobs, currentDate = todayIST()) {
   const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const grouped = new Map();
   for (const job of jobs) {
-    if (!job || job.reviewHold || !['govt', 'government'].includes(job.category)) continue;
+    if (!job || job.reviewHold || isExpired(job, currentDate) || !['govt', 'government'].includes(job.category)) continue;
     const date = job.lastDate;
     if (typeof date !== 'string' || !iso.test(date) || !date.startsWith(month + '-') || date < currentDate) continue;
     const number = Number(date.slice(-2));

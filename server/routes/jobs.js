@@ -9,7 +9,7 @@ const { requireAdmin } = require('../middleware/auth');
 const { isExpired, todayIST } = require('../utils/jobExpiry');
 const { buildDeadlineCalendar } = require('../utils/deadlineCalendar');
 const { matchesJobState } = require('../utils/jobLocation');
-const { isPublicListing } = require('../utils/publicListingReview');
+const { publishableListing } = require('../utils/publicListingReview');
 // Top 10 High-Demand Private & Corporate Sector Keywords for Smart Matching
 const PRIVATE_SECTOR_KEYWORDS = {
   it: ['it', 'software', 'developer', 'coding', 'tech', 'tcs', 'infosys', 'wipro', 'react', 'node', 'cloud', 'computer', 'bca', 'mca', 'b.tech', 'programmer', 'full stack', 'frontend', 'backend', 'data', 'cybersecurity'],
@@ -66,8 +66,8 @@ router.get('/', async (req, res) => {
 
     const todayStr = todayIST();
 
-    let filtered = jobs.filter(job => {
-      if (!isPublicListing(job) || isExpired(job, todayStr)) return false;
+    let filtered = jobs.map(publishableListing).filter(Boolean).filter(job => {
+      if (isExpired(job, todayStr)) return false;
 
       // Category filter
       if (category && category !== 'all' && job.category !== category) {
@@ -153,10 +153,10 @@ router.get('/sector-stats', async (req, res) => {
     };
 
     const today = todayIST();
-    jobs.filter(job => isPublicListing(job) && !isExpired(job, today)).forEach(job => {
+    jobs.map(publishableListing).filter(job => job && !isExpired(job, today)).forEach(job => {
       const isGovt = job.category === 'govt' || job.sector === 'GOVERNMENT';
       const isPrivate = !isGovt;
-      const v = Number(job.vacancies) || 1;
+      const v = Number(job.vacancies) || 0;
       const hay = `${job.title || ''} ${job.department || ''} ${job.sector || ''} ${(job.tags || []).join(' ')}`.toLowerCase();
 
       // Check Private Sectors
@@ -241,7 +241,7 @@ router.get('/weekly-calendar', async (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const jobs = await Job.find({ category: { $in: ['govt', 'government'] }, reviewHold: { $ne: true } }).lean();
-    return res.json({ success: true, ...buildDeadlineCalendar(jobs) });
+    return res.json({ success: true, ...buildDeadlineCalendar(jobs.map(publishableListing)) });
   } catch {
     return res.status(503).json({ success: false, error: 'The deadline calendar is temporarily unavailable.' });
   }
@@ -274,7 +274,7 @@ router.get('/:id', async (req, res) => {
       }).lean();
     }
 
-    if (job && !isPublicListing(job)) return res.status(404).set("Cache-Control","no-store").json({success:false,error:"Job not found"});
+    job = publishableListing(job);
 
     if (!job) {
       return res.status(404).json({ success: false, error: "Job not found" });

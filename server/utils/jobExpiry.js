@@ -9,8 +9,11 @@ function validDay(value) {
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 }
 
-function isExpired(job, today = todayIST()) {
-  return validDay(job.lastDate) && job.lastDate < today;
+function isExpired(job, today = todayIST(), now = Date.now()) {
+  if (!validDay(job.lastDate)) return false;
+  if (job.lastDate !== today) return job.lastDate < today;
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(job.deadlineTimeIST || '') &&
+    now >= Date.parse(job.lastDate + 'T' + job.deadlineTimeIST + ':00+05:30');
 }
 
 module.exports = { todayIST, validDay, isExpired };

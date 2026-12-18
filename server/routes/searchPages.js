@@ -1,7 +1,7 @@
 // Public search pages. Never call the list API here: it can trigger a cleanup.
 const express = require('express');
 const Job = require('../models/Job');
-const { isPublicListing } = require('../utils/publicListingReview');
+const { publishableListing } = require('../utils/publicListingReview');
 const origin = 'https://jobopedia.in';
 const pages = {
   govt: ['Government jobs in India', 'govt'],
@@ -41,9 +41,10 @@ function isGeneralCareersLink(value) {
 }
 // Only emit markup after an editor verifies the original posting, employer,
 // physical location and deadline. Import timestamps are not publication dates.
-function schema(j) {
-  const v = j.verifiedPosting;
-  if (!isPublicListing(j) || !v?.approved || !validDay(v.datePosted) || v.datePosted > today() ||
+function schema(job) {
+  const j = publishableListing(job);
+  const v = j?.verifiedPosting;
+  if (!v?.approved || !validDay(v.datePosted) || v.datePosted > today() ||
       !validDay(j.lastDate) || expired(j) || !v.region || !j.department ||
       !j.description || !j.title || !applyLink(j) || isGeneralCareersLink(applyLink(j))) return null;
   return {'@context':'https://schema.org','@type':'JobPosting',title:v.role || j.title,
@@ -66,7 +67,7 @@ function autoApprovePosting(job, confirmed) {
   return schema({...job, verifiedPosting:posting}) ? posting : null;
 }
 function sitemap(jobs) {
-  const urls=['/',...Object.keys(pages).map(k=>'/'+k),...jobs.filter(j=>isPublicListing(j)&&!expired(j)).map(path)];
+  const urls=['/',...Object.keys(pages).map(k=>'/'+k),...jobs.map(publishableListing).filter(j=>j&&!expired(j)).map(path)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
     [...new Set(urls)].map(p=>'<url><loc>'+esc(origin+p)+'</loc></url>').join('\n')+'\n</urlset>';
 }
@@ -132,15 +133,15 @@ function router(model=Job, shell=template) {
       ({about:'Learn about Jobopedia and its career resources.',contact:'Get in touch with the Jobopedia team.',
         preparation:'Explore exam subjects and preparation guides.', 'mock-tests':'Practise timed questions for recruitment exams.',
         'privacy-policy':'Read how Jobopedia handles personal information and cookies.'})[k];
-    const list=category?(await model.find({category,reviewHold:{$ne:true}},'title department lastDate').sort({createdAt:-1}).lean()).filter(j=>isPublicListing(j)&&!expired(j)):[];
+    const list=category?(await model.find({category,reviewHold:{$ne:true}},'title department lastDate').sort({createdAt:-1}).lean()).map(publishableListing).filter(j=>j&&!expired(j)):[];
     const links=list.map(j=>'<li><a href="'+path(j)+'">'+esc(j.title)+' — '+esc(j.department)+'</a></li>').join('');
     res.send(render(await shell(),'/'+k,title,title+'. '+intro,'<p>'+intro+'</p>'+(category ? (links ? '<ul>'+links+'</ul>' : '<p>No open listings are available in this category.</p>') : publicContent[k])));
   }));
   r.get('/job/:id',handle(async(req,res)=>{
     const id=req.params.id;
     const filter=/^[a-f\d]{24}$/i.test(id)?{_id:id}:{slug:id};
-    const j=await model.findOne(filter,'title department state qualification description lastDate applyUrl category verifiedPosting eligibility selectionProcess notificationUrl vacancies ageLimit reviewHold').lean();
-    if (!isPublicListing(j)) return gone(res,404);
+    const j=publishableListing(await model.findOne(filter,'title department state qualification description lastDate applyUrl category verifiedPosting eligibility selectionProcess notificationUrl vacancies ageLimit reviewHold').lean());
+    if (!j) return gone(res,404);
     if (expired(j)) return gone(res,410);
     if (id!==String(j._id)) return res.redirect(308,origin+path(j));
     const data=schema(j), webApply=applyLink(j);
@@ -151,18 +152,20 @@ function router(model=Job, shell=template) {
     const fields = [
       ['Hiring organization', j.department], ['Location', j.state], ['Qualification', j.qualification],
       ['Eligibility', j.eligibility], ['Age criteria', j.ageLimit], ['Selection process', j.selectionProcess],
-      ['Application deadline', j.lastDate]
+      ['Application deadline', [j.lastDate,j.deadlineTimeIST && j.deadlineTimeIST+' IST'].filter(Boolean).join(' at ')]
     ].filter(([,value]) => value);
     const facts = '<dl>'+fields.map(([label,value]) =>
       '<dt><strong>'+esc(label)+'</strong></dt><dd>'+esc(value)+'</dd>').join('')+'</dl>';
     const notice = applyLink({applyUrl:j.notificationUrl});
     const generalApply=isGeneralCareersLink(apply);
     const generalNotice=isGeneralCareersLink(notice);
+    const updates=(j.correctionLinks || []).map(x=>'<li><a href="'+esc(x.url)+'">'+esc(x.label)+'</a></li>').join('');
     const body='<h2>Role overview</h2><p>'+esc(j.description)+'</p><h2>Eligibility and selection</h2>'+facts+
       '<h2>How to apply</h2><p>Check the application deadline, required documents and eligibility in the recruiting organization’s notice before submitting.</p>'+
       (notice && notice!==apply ? '<p><a href="'+esc(notice)+'">'+(generalNotice?'Employer careers':'Recruitment notice')+'</a></p>' : '')+
       (data?'<p>'+esc([data.title,data.hiringOrganization.name,data.datePosted,j.verifiedPosting.city,j.verifiedPosting.region].filter(Boolean).join(' · '))+'</p>':'')+
       (apply?'<p><a href="'+esc(apply)+'">'+(emailMatch?'Apply by email':generalApply?'Search employer careers (not a direct application)':'Application details')+'</a></p>':'')+
+      (updates ? '<h3>Official corrections</h3><ul>'+updates+'</ul>' : '')+
       '<a href="/'+section+'">'+esc(pages[section][0])+'</a>';
     res.send(render(await shell(),path(j),j.title+' — '+j.department,
       [j.title,j.department,detail,j.description].join('. '),body,data));
