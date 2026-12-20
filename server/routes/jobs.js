@@ -250,6 +250,7 @@ router.get('/weekly-calendar', async (_req, res) => {
 // GET /api/jobs/:id (Direct deep-link: fetch single job by MongoDB _id or slug)
 router.get('/:id', async (req, res) => {
   try {
+    res.set('Cache-Control','no-store');
     const { id } = req.params;
     let job = null;
 
