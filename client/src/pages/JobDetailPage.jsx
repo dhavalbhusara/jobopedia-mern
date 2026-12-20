@@ -83,7 +83,9 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
 
   const isGovt = currentJob.category === 'govt' || currentJob.sector === 'GOVERNMENT';
   const isInternship = currentJob.category === 'internship';
-  const applicationDeadline = deadlineLabel(currentJob.lastDate) + (currentJob.deadlineTimeIST ? ' at ' + currentJob.deadlineTimeIST + ' IST' : '');
+  const applicationDateLabel = currentJob.walkInTimeIST ? 'Walk-in interview' : 'Last date to apply';
+  const eventTime = currentJob.walkInTimeIST || currentJob.deadlineTimeIST;
+  const applicationDeadline = deadlineLabel(currentJob.lastDate) + (eventTime ? ' at ' + eventTime + ' IST' : '');
   const applyAction = applicationLink(currentJob.applyUrl);
   const applyLink = applyAction?.href;
   const noticeLink = employerLink(currentJob.notificationUrl);
@@ -108,7 +110,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
       `🏢 Department / Org: ${currentJob.department || currentJob.organization || currentJob.company}\n` +
       `💰 Salary / Pay Scale: ${currentJob.salary}\n` +
       `👥 Total Vacancies: ${currentJob.vacancies ? `${currentJob.vacancies} Posts` : 'Active Vacancies'}\n` +
-      `📅 Last Date to Apply: ${applicationDeadline}\n` +
+      `📅 ${applicationDateLabel}: ${applicationDeadline}\n` +
       `📍 Job Location: ${currentJob.state || 'All India'}\n\n` +
       `👉 Click here to view complete job details and apply directly:\n${shareUrl}`
     );
@@ -119,7 +121,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
     if (navigator.share) {
       navigator.share({
         title: currentJob.title,
-        text: `🏛️ *${currentJob.title}*\n🏢 ${currentJob.department}\n💰 Salary: ${currentJob.salary}\n📅 Last Date: ${applicationDeadline}\n\n👉 Apply here:\n${shareUrl}`,
+        text: `🏛️ *${currentJob.title}*\n🏢 ${currentJob.department}\n💰 Salary: ${currentJob.salary}\n📅 ${applicationDateLabel}: ${applicationDeadline}\n\n👉 Apply here:\n${shareUrl}`,
         url: shareUrl
       }).catch(() => {
         copyShareLink();
@@ -313,7 +315,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-1">
           <div className="text-[10px] uppercase font-black tracking-wider text-slate-400 flex items-center space-x-1">
             <Calendar className="w-3.5 h-3.5 text-rose-600" />
-            <span>Last Date</span>
+            <span>{applicationDateLabel}</span>
           </div>
           <div className="text-xs sm:text-sm font-black text-rose-600">
             {applicationDeadline}
@@ -373,9 +375,15 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
             </div>
             
             <div className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-3 font-medium whitespace-pre-line">
-              {currentJob.description || (
-                "Official recruitment notification released by the competent authority. Candidates must fulfill the minimum eligibility conditions as outlined in the official advertisement."
-              )}
+              {String(currentJob.description || '').split(/\r?\n/).map((raw, i) => {
+                const line = raw.trim();
+                if (!line) return null;
+                const heading = /^#{1,6}\s+(.+)$/.exec(line);
+                const parts = (heading ? heading[1] : line).split(/(\*\*[^*]+\*\*)/g).map((part, k) =>
+                  part.startsWith('**') && part.endsWith('**') ? <strong key={k}>{part.slice(2, -2)}</strong> : part);
+                return heading ? <h3 key={i} className="font-bold">{parts}</h3> : <p key={i}>{parts}</p>;
+              })}
+              {!String(currentJob.description || '').trim() && <p>No detailed role overview is available. Check the recruiting notice.</p>}
             </div>
 
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center space-x-3 text-xs text-slate-600">
@@ -456,7 +464,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
           <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
             <div className="border-b border-slate-100 pb-3">
               <h3 className="text-base font-black text-slate-900">
-                Official Application Portal
+                Application links
               </h3>
               <p className="text-xs text-slate-500 font-medium">
                 Use the recruiting organization’s notice to check how to apply.
@@ -474,7 +482,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
                 <span>{applyAction.label}</span>
                 <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </a>
-              ) : <p className="text-xs">No application link listed.</p>}
+              ) : <p className="text-xs">{currentJob.walkInVenue ? 'Walk-in venue: ' + currentJob.walkInVenue : 'No application link listed.'}</p>}
 
               {separateNotice && (
                 <a
@@ -615,7 +623,7 @@ export default function JobDetailPage({ job: initialJob, setCurrentView, onStart
           </button>
           <div className="hidden sm:block">
             <div className="text-xs font-black text-slate-900 truncate max-w-sm">{currentJob.title}</div>
-            <div className="text-[10px] text-slate-500 font-medium">Last Date: {applicationDeadline}</div>
+            <div className="text-[10px] text-slate-500 font-medium">{applicationDateLabel}: {applicationDeadline}</div>
           </div>
         </div>
 

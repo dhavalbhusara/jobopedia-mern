@@ -37,3 +37,23 @@ test('an official time closes the listing at the IST cutoff', () => {
   assert.equal(isExpired(job, '2026-12-18', Date.parse('2026-12-18T12:29:59Z')),false);
   assert.equal(isExpired(job, '2026-12-18', Date.parse('2026-12-18T12:30:00Z')),true);
 });
+
+test('SBI Rajbhasha correction uses the official registration date without an invented time', () => {
+  const original = {_id:'6b0d839ce77f43699b82bb1a',lastDate:'2026-12-20', deadlineTimeIST:'17:00'};
+  const updated = publishableListing(original);
+  assert.equal(updated.lastDate,'2026-12-30');
+  assert.equal(updated.deadlineTimeIST,null);
+  assert.equal(updated.correctionLinks.at(-1).url,'https://ibpsreg.ibps.in/sbirajmoct26/');
+  assert.equal(original.lastDate,'2026-12-20');
+  assert.equal(publishableListing({...original,lastDate:'2026-12-31'}).lastDate,'2026-12-31');
+});
+
+test('KSCSTE uses an official walk-in notice, and unverifiable generic vacancies are held', () => {
+  const job = publishableListing({_id:'6b1bf6ef23939d9b3e11632d',title:'Page 2',lastDate:'2099-01-01',applyUrl:'https://example.org'});
+  assert.equal(job.title,'Programme Lead — KSCSTE EIACP Walk-in');
+  assert.equal(job.department,'KSCSTE EIACP');
+  assert.equal(job.lastDate,'2026-12-21');
+  assert.equal(job.walkInTimeIST,'10:00 AM');
+  assert.equal(job.applyUrl,null);
+  assert.equal(publishableListing({_id:'6b117a6ff86a4654d247ece3'}),null);
+});

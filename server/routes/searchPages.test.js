@@ -4,13 +4,13 @@ const express=require('express');
 const fs=require('node:fs');
 const {router,schema,sitemap}=require('./searchPages');
 const j={_id:'123456789012345678901234',slug:'engineer',category:'private',title:'Engineer & Analyst',department:'Example',
-  state:'Gujarat',description:'Example </script> & details',applyUrl:'https://example.org/apply',lastDate:'2099-01-01',
+  state:'Gujarat',description:'### Overview\n**Example** </script> & details',applyUrl:'https://example.org/apply',lastDate:'2099-01-01',
   verifiedPosting:{approved:true,datePosted:'2026-01-01',region:'Gujarat'}};
 const held={...j,_id:'6af877451c18349dfd694340',slug:'held-test'};
 const old={...j,_id:'223456789012345678901234',lastDate:'2000-01-01'};
 test('publication evidence and expiry',()=>{
   assert.equal(schema(j).jobLocation.address.addressCountry,'IN');
-  for(const change of [{verifiedPosting:null},{lastDate:'2026-02-31'},{applyUrl:'https://jobopedia.in'},{applyUrl:'https://example.org/careers'},old])
+  for(const change of [{verifiedPosting:null},{applyUrl:'https://to.indeed.com/abc'},{lastDate:'2026-02-31'},{applyUrl:'https://jobopedia.in'},{applyUrl:'https://example.org/careers'},old])
     assert.equal(schema({...j,...change}),null);
   assert.equal(schema(held),null);
   assert.equal(schema({...j,reviewHold:true}),null);
@@ -31,6 +31,7 @@ test('preview public pages without starting production services',async t=>{
   assert.equal(html.match(/rel="canonical"/g).length,1);
   assert.ok(html.includes('href="https://jobopedia.in/job/'+j._id+'"'));
   assert.ok(html.includes('Engineer &amp; Analyst')&&html.includes('type="module"'));
+  assert.match(html, /<h3>Overview<\/h3><p><strong>Example<\/strong> &lt;\/script&gt; &amp; details<\/p>/);
   const json=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(json['@type'],'JobPosting');
   assert.equal((await get('/job/'+old._id)).status,410);

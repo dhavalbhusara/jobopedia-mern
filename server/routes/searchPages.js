@@ -21,6 +21,14 @@ const publicContent = {
 };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
+// Listings are plain text with optional lightweight editorial headings and emphasis.
+function roleOverview(value) {
+  return String(value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+    const heading = /^#{1,6}\s+(.+)$/.exec(line);
+    const body = esc(heading ? heading[1] : line).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return heading ? '<h3>' + body + '</h3>' : '<p>' + body + '</p>';
+  }).join('') || '<p>No detailed role overview is available. Check the recruiting notice.</p>';
+}
 const path = j => '/job/' + encodeURIComponent(String(j._id));
 const { todayIST: today, validDay, isExpired: expired } = require('../utils/jobExpiry');
 function applyLink(j) {
@@ -31,6 +39,13 @@ function applyLink(j) {
   } catch {}
   return '';
 }
+function isJobBoardLink(value) {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return ['indeed.com','indeed.co.in','linkedin.com','apna.co','naukri.com','foundit.in','internshala.com','glassdoor.com','workindia.in','freshersworld.com'].some(domain => host === domain || host.endsWith('.' + domain));
+  } catch { return false; }
+}
+
 function isGeneralCareersLink(value) {
   try {
     const u = new URL(value);
@@ -46,7 +61,7 @@ function schema(job) {
   const v = j?.verifiedPosting;
   if (!v?.approved || !validDay(v.datePosted) || v.datePosted > today() ||
       !validDay(j.lastDate) || expired(j) || !v.region || !j.department ||
-      !j.description || !j.title || !applyLink(j) || isGeneralCareersLink(applyLink(j))) return null;
+      !j.description || !j.title || !applyLink(j) || (isGeneralCareersLink(applyLink(j)) || isJobBoardLink(applyLink(j)))) return null;
   return {'@context':'https://schema.org','@type':'JobPosting',title:v.role || j.title,
     description:'<p>'+esc(j.description)+'</p>',datePosted:v.datePosted,
     validThrough:j.lastDate+'T23:59:59+05:30',url:origin+path(j),
@@ -147,12 +162,13 @@ function router(model=Job, shell=template) {
     const data=schema(j), webApply=applyLink(j);
     const emailMatch = typeof j.applyUrl === 'string' && /^mailto:([a-z0-9._+\-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:\?[^\r\n]*)?$/i.exec(j.applyUrl.trim());
     const apply = webApply || (emailMatch ? 'mailto:' + emailMatch[1] : '');
-    const detail=[j.state,j.qualification,j.lastDate?'Apply by '+j.lastDate:''].filter(Boolean).join(' · ');
+    const detail=[j.state,j.qualification,j.lastDate?(j.walkInTimeIST?'Walk-in on ':'Apply by ')+j.lastDate:''].filter(Boolean).join(' · ');
     const section=({govt:'govt',private:'private',internship:'internships'})[j.category]||'govt';
     const fields = [
       ['Hiring organization', j.department], ['Location', j.state], ['Qualification', j.qualification],
       ['Eligibility', j.eligibility], ['Age criteria', j.ageLimit], ['Selection process', j.selectionProcess],
-      ['Application deadline', [j.lastDate,j.deadlineTimeIST && j.deadlineTimeIST+' IST'].filter(Boolean).join(' at ')]
+      [j.walkInTimeIST?'Walk-in interview':'Application deadline', [j.lastDate,(j.walkInTimeIST || j.deadlineTimeIST) && (j.walkInTimeIST || j.deadlineTimeIST)+' IST'].filter(Boolean).join(' at ')],
+      ['Walk-in venue', j.walkInVenue]
     ].filter(([,value]) => value);
     const facts = '<dl>'+fields.map(([label,value]) =>
       '<dt><strong>'+esc(label)+'</strong></dt><dd>'+esc(value)+'</dd>').join('')+'</dl>';
@@ -160,11 +176,11 @@ function router(model=Job, shell=template) {
     const generalApply=isGeneralCareersLink(apply);
     const generalNotice=isGeneralCareersLink(notice);
     const updates=(j.correctionLinks || []).map(x=>'<li><a href="'+esc(x.url)+'">'+esc(x.label)+'</a></li>').join('');
-    const body='<h2>Role overview</h2><p>'+esc(j.description)+'</p><h2>Eligibility and selection</h2>'+facts+
-      '<h2>How to apply</h2><p>Check the application deadline, required documents and eligibility in the recruiting organization’s notice before submitting.</p>'+
+    const body='<h2>Role overview</h2>'+roleOverview(j.description)+'<h2>Eligibility and selection</h2>'+facts+
+      '<h2>How to apply</h2>'+(j.walkInTimeIST?'<p>This is a walk-in interview, not an online application. Confirm reporting instructions in the recruiting notice.</p>':'<p>Check the application deadline and required documents in the recruiting notice before submitting.</p>')+
       (notice && notice!==apply ? '<p><a href="'+esc(notice)+'">'+(generalNotice?'Employer careers':'Recruitment notice')+'</a></p>' : '')+
       (data?'<p>'+esc([data.title,data.hiringOrganization.name,data.datePosted,j.verifiedPosting.city,j.verifiedPosting.region].filter(Boolean).join(' · '))+'</p>':'')+
-      (apply?'<p><a href="'+esc(apply)+'">'+(emailMatch?'Apply by email':generalApply?'Search employer careers (not a direct application)':'Application details')+'</a></p>':'')+
+      (apply?'<p><a href="'+esc(apply)+'">'+(emailMatch?'Apply by email':isJobBoardLink(apply)?'View listing on external job board':generalApply?'Search employer careers (not a direct application)':'Application details')+'</a></p>':'')+
       (updates ? '<h3>Official corrections</h3><ul>'+updates+'</ul>' : '')+
       '<a href="/'+section+'">'+esc(pages[section][0])+'</a>';
     res.send(render(await shell(),path(j),j.title+' — '+j.department,
